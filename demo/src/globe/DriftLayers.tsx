@@ -1,12 +1,12 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { BufferAttribute, BufferGeometry } from "three";
+import { BufferAttribute, BufferGeometry, Color, SRGBColorSpace } from "three";
 import { FLOW_RAMP, FLOW_SPEED_MAX, sampleRamp } from "../color/ramps.ts";
 import { useDataset, useDriftSeek, useSimulation } from "../data/runtime.ts";
 import { DRIFT, type Particles } from "../sim/drift.ts";
-import { cellAt, cellCenter, GRID_COLS, type DriftGrid } from "../sim/grid.ts";
+import { cellAt, cellCenter, GRID_COLS, gridToLatLon, type DriftGrid } from "../sim/grid.ts";
 import { patch, useWorkbench } from "../state/store.ts";
-import { gridToLatLon, RADIUS, writeLatLon } from "./coords.ts";
+import { RADIUS, writeLatLon } from "./coords.ts";
 import { PointLayer } from "./pointLayer.ts";
 import { flyToGyre, GYRES } from "./gyres.ts";
 import { SurfaceLabel } from "./SurfaceLabel.tsx";
@@ -112,10 +112,12 @@ function arrowGeometry(grid: DriftGrid): BufferGeometry {
   const positions: number[] = [];
   const colors: number[] = [];
   const vertex = new Float32Array(3);
-  const push = (lat: number, lon: number, rgb: readonly number[]) => {
+  const linear = new Color();
+  const push = (lat: number, lon: number, rgb: readonly [number, number, number]) => {
     writeLatLon(vertex, 0, lat, lon, RADIUS.arrows);
     positions.push(...vertex);
-    colors.push(...rgb);
+    linear.setRGB(rgb[0], rgb[1], rgb[2], SRGBColorSpace);
+    colors.push(linear.r, linear.g, linear.b);
   };
   for (const cell of grid.oceanCells) {
     const row = Math.floor(cell / GRID_COLS);
@@ -129,7 +131,11 @@ function arrowGeometry(grid: DriftGrid): BufferGeometry {
     const north = ((grid.v[cell] ?? 0) / speed) * length;
     const tip = { lat: lat + north, lon: lon + east / cosLat };
     const color = sampleRamp(FLOW_RAMP, speed / FLOW_SPEED_MAX);
-    const tail = [color[0] * 0.25, color[1] * 0.25, color[2] * 0.25];
+    const tail: readonly [number, number, number] = [
+      color[0] * 0.25,
+      color[1] * 0.25,
+      color[2] * 0.25,
+    ];
     push(lat, lon, tail);
     push(tip.lat, tip.lon, color);
     for (const side of [-1, 1]) {

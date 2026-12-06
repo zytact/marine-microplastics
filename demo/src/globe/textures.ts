@@ -1,4 +1,11 @@
-import { DataTexture, LinearFilter, RGBAFormat, SRGBColorSpace, UnsignedByteType } from "three";
+import {
+  DataTexture,
+  LinearFilter,
+  RepeatWrapping,
+  RGBAFormat,
+  SRGBColorSpace,
+  UnsignedByteType,
+} from "three";
 import { ACCUMULATION_RAMP, sampleRamp } from "../color/ramps.ts";
 import { cellIndex, GRID_COLS, GRID_ROWS, type DriftGrid } from "../sim/grid.ts";
 
@@ -8,6 +15,7 @@ function gridTexture(pixels: Uint8Array, srgb: boolean): DataTexture {
   const texture = new DataTexture(pixels, GRID_COLS, GRID_ROWS, RGBAFormat, UnsignedByteType);
   texture.magFilter = LinearFilter;
   texture.minFilter = LinearFilter;
+  texture.wrapS = RepeatWrapping;
   if (srgb) {
     texture.colorSpace = SRGBColorSpace;
   }

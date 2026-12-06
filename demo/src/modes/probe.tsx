@@ -3,6 +3,7 @@ import { reliabilityFlags, FAR_FROM_FAMILY_KM, type ReliabilityFlags } from "../
 import { FAMILY_COLORS } from "../color/ramps.ts";
 import { useDataset } from "../data/runtime.ts";
 import { FAMILIES, type FlagKey, type ProtocolInput, type ScoredModel } from "../data/schema.ts";
+import { GYRES } from "../globe/gyres.ts";
 import { estimate, piecesPerCubicMetre } from "../model/estimate.ts";
 import { nearestOceanCell } from "../sim/grid.ts";
 import { flyTo, patch, useWorkbench, type ProbeSettings } from "../state/store.ts";
@@ -11,8 +12,10 @@ import { count, factor, fixed, formatConcentration, formatLatLon, percent } from
 import { CategoryLegend } from "../ui/Legend.tsx";
 import { UncertaintyBar } from "./UncertaintyBar.tsx";
 
+const NORTH_PACIFIC = GYRES[0];
+
 const PRESETS = [
-  { name: "North Pacific gyre", lat: 32, lon: -145 },
+  { name: "North Pacific gyre", lat: NORTH_PACIFIC.lat, lon: NORTH_PACIFIC.lon },
   { name: "North Atlantic", lat: 42, lon: -35 },
   { name: "Coastal shelf, North Sea", lat: 54.5, lon: 4 },
   { name: "Southern Ocean", lat: -58, lon: 20 },

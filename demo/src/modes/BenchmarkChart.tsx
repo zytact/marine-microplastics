@@ -4,19 +4,31 @@ import { Panel } from "../ui/controls.tsx";
 import type { BootstrapGain } from "../data/schema.ts";
 import { fixed, signed } from "../ui/format.ts";
 
-const AXIS = { min: -0.1, max: 0.7 } as const;
-const AXIS_TICKS = [0, 0.2, 0.4, 0.6];
 const ROW_HEIGHT = 22;
 const LABEL_WIDTH = 236;
 const PLOT_WIDTH = 140;
+const TICK_STEP = 0.2;
 
-const x = (value: number) =>
-  LABEL_WIDTH + ((value - AXIS.min) / (AXIS.max - AXIS.min)) * PLOT_WIDTH;
+function axisBounds(values: readonly number[]): { min: number; max: number; ticks: number[] } {
+  const min = Math.min(-0.1, Math.floor(Math.min(...values) * 10) / 10);
+  const max = Math.max(0.7, Math.ceil(Math.max(...values) * 10) / 10);
+  const start = Math.ceil(min / TICK_STEP) * TICK_STEP;
+  const ticks: number[] = [];
+  for (let tick = start; tick <= max + 1e-6; tick += TICK_STEP) {
+    ticks.push(Math.round(tick * 10) / 10);
+  }
+  return { min, max, ticks };
+}
 
 export function BenchmarkChart() {
   const { benchmark, bootstrapR2VsBaseline, splits } = useDataset().benchmarks;
   const [open, setOpen] = useState(false);
   const height = benchmark.length * ROW_HEIGHT + 24;
+  const bounds = axisBounds(
+    benchmark.flatMap((row) => [row.r2Mean, row.r2Min ?? row.r2Mean, row.r2Max ?? row.r2Mean]),
+  );
+  const x = (value: number) =>
+    LABEL_WIDTH + ((value - bounds.min) / (bounds.max - bounds.min)) * PLOT_WIDTH;
   return (
     <Panel>
       <button
@@ -36,7 +48,7 @@ export function BenchmarkChart() {
             role="img"
             aria-label="Study-grouped R² by model"
           >
-            {AXIS_TICKS.map((tick) => (
+            {bounds.ticks.map((tick) => (
               <g key={tick}>
                 <line
                   x1={x(tick)}

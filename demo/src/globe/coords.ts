@@ -1,7 +1,5 @@
 import { Vector3 } from "three";
-import type { LatLon } from "../geo.ts";
-
-const RADIANS = Math.PI / 180;
+import { DEG_TO_RAD, type LatLon } from "../geo.ts";
 
 export const RADIUS = {
   surface: 1,
@@ -19,8 +17,8 @@ function sphericalPoint(
   lon: number,
   radius: number,
 ): readonly [number, number, number] {
-  const phi = lat * RADIANS;
-  const lambda = lon * RADIANS;
+  const phi = lat * DEG_TO_RAD;
+  const lambda = lon * DEG_TO_RAD;
   const cosPhi = radius * Math.cos(phi);
   return [cosPhi * Math.cos(lambda), radius * Math.sin(phi), -cosPhi * Math.sin(lambda)];
 }
@@ -45,11 +43,7 @@ export function vectorFromLatLon({ lat, lon }: LatLon, radius: number): Vector3 
 
 export function latLonFromVector(vector: Vector3): LatLon {
   const unit = vector.clone().normalize();
-  return { lat: Math.asin(unit.y) / RADIANS, lon: Math.atan2(-unit.z, unit.x) / RADIANS };
-}
-
-export function gridToLatLon(gridY: number, gridX: number): LatLon {
-  return { lat: gridY - 89.5, lon: gridX - 179.5 };
+  return { lat: Math.asin(unit.y) / DEG_TO_RAD, lon: Math.atan2(-unit.z, unit.x) / DEG_TO_RAD };
 }
 
 export function isFacingCamera(point: Vector3, camera: Vector3): boolean {

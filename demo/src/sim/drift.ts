@@ -1,5 +1,6 @@
-import { cellAt, GRID_COLS, GRID_ROWS, type DriftGrid } from "./grid.ts";
-import { seededRandom, type Random } from "./random.ts";
+import { DEG_TO_RAD } from "../geo.ts";
+import { cellAt, GRID_COLS, GRID_ROWS, gridToLatLon, type DriftGrid } from "./grid.ts";
+import { seededRandom, type Random, type RandomSnapshot, type SnapshotRandom } from "./random.ts";
 
 export const DRIFT = {
   particles: 24_000,
@@ -12,12 +13,18 @@ export const DRIFT = {
 } as const;
 
 const STEP_SECONDS = DRIFT.daysPerStep * 86_400;
-const CELL_RADIANS = Math.PI / 180;
 const MAX_ROW = GRID_ROWS - 1;
+const KEYFRAME_STRIDE = 25;
 
 export interface Particles {
   y: Float64Array;
   x: Float64Array;
+}
+
+interface Keyframe {
+  step: number;
+  particles: Particles;
+  random: RandomSnapshot;
 }
 
 export function releaseUniformly(grid: DriftGrid, count: number, random: Random): Particles {
@@ -36,12 +43,12 @@ export function advect(grid: DriftGrid, particles: Particles, random: Random): v
     const py = y[i] ?? 0;
     const px = x[i] ?? 0;
     const cell = cellAt(py, px);
-    const cosLat = Math.max(Math.cos((py - 89.5) * CELL_RADIANS), DRIFT.minCosLat);
+    const cosLat = Math.max(Math.cos(gridToLatLon(py, px).lat * DEG_TO_RAD), DRIFT.minCosLat);
     const dy =
-      ((grid.v[cell] ?? 0) * STEP_SECONDS) / (DRIFT.earthRadiusM * CELL_RADIANS) +
+      ((grid.v[cell] ?? 0) * STEP_SECONDS) / (DRIFT.earthRadiusM * DEG_TO_RAD) +
       random.normal() * DRIFT.diffusionCells;
     const dx =
-      ((grid.u[cell] ?? 0) * STEP_SECONDS) / (DRIFT.earthRadiusM * cosLat * CELL_RADIANS) +
+      ((grid.u[cell] ?? 0) * STEP_SECONDS) / (DRIFT.earthRadiusM * cosLat * DEG_TO_RAD) +
       random.normal() * DRIFT.diffusionCells;
     const nextY = Math.min(Math.max(py + dy, 0), MAX_ROW);
     const nextX = (((px + dx) % GRID_COLS) + GRID_COLS) % GRID_COLS;
@@ -68,7 +75,8 @@ export class DriftSimulation {
   version = 0;
   particles: Particles;
   previous: Particles;
-  private random: Random;
+  private random: SnapshotRandom;
+  private readonly keyframes = new Map<number, Keyframe>();
   private readonly grid: DriftGrid;
   private readonly count: number;
   private seed: number;
@@ -80,6 +88,34 @@ export class DriftSimulation {
     this.random = seededRandom(seed);
     this.particles = releaseUniformly(grid, count, this.random);
     this.previous = copyOf(this.particles);
+    this.saveKeyframe();
+  }
+
+  private saveKeyframe(): void {
+    if (this.step % KEYFRAME_STRIDE === 0 && !this.keyframes.has(this.step)) {
+      this.keyframes.set(this.step, {
+        step: this.step,
+        particles: copyOf(this.particles),
+        random: this.random.snapshot(),
+      });
+    }
+  }
+
+  private restoreNearestKeyframe(target: number): void {
+    let best: Keyframe | undefined;
+    for (const keyframe of this.keyframes.values()) {
+      if (keyframe.step <= target && (!best || keyframe.step > best.step)) {
+        best = keyframe;
+      }
+    }
+    if (!best) {
+      this.reset();
+      return;
+    }
+    this.step = best.step;
+    this.particles = copyOf(best.particles);
+    this.previous = copyOf(best.particles);
+    this.random.restore(best.random);
   }
 
   reset(): void {
@@ -87,18 +123,20 @@ export class DriftSimulation {
     this.particles = releaseUniformly(this.grid, this.count, this.random);
     this.previous = copyOf(this.particles);
     this.step = 0;
+    this.saveKeyframe();
     this.version += 1;
   }
 
   reseed(): void {
     this.seed += 1;
+    this.keyframes.clear();
     this.reset();
   }
 
   seek(target: number): void {
     const clamped = Math.min(Math.max(Math.round(target), 0), DRIFT.steps);
     if (clamped < this.step) {
-      this.reset();
+      this.restoreNearestKeyframe(clamped);
     }
     while (this.step < clamped) {
       if (this.step === clamped - 1) {
@@ -106,6 +144,7 @@ export class DriftSimulation {
       }
       advect(this.grid, this.particles, this.random);
       this.step += 1;
+      this.saveKeyframe();
     }
     this.version += 1;
   }

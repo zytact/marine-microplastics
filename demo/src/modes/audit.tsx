@@ -6,7 +6,6 @@ import { useDataset } from "../data/runtime.ts";
 import { ARCHIVES, FAMILIES, type Samples } from "../data/schema.ts";
 import { latLonFromVector, vectorFromLatLon } from "../globe/coords.ts";
 import { CONCENTRATION_DOMAIN, displayedY } from "../globe/sampleStyle.ts";
-import { piecesPerCubicMetre } from "../model/estimate.ts";
 import {
   ALL,
   flyTo,
@@ -168,10 +167,12 @@ function Scorecard() {
 }
 
 function Inspector({ index }: { index: number }) {
-  const { samples, models } = useDataset();
+  const { samples } = useDataset();
   const units = useWorkbench((state) => state.audit.units);
   const affected = isUnitFixAffected(samples, index);
   const y = displayedY(samples, units, index);
+  const rawConc = samples.conc[index] ?? Number.NaN;
+  const conc = affected && units === "archived" ? rawConc / 1e6 : rawConc;
   const mesh = samples.mesh[index];
   const depth = samples.depth[index];
   const rows: readonly [string, string][] = [
@@ -184,10 +185,7 @@ function Inspector({ index }: { index: number }) {
     ["Sampler family", familyOf(samples, index) ?? ""],
     ["Mesh size", mesh == null ? "Not recorded" : `${mesh} mm`],
     ["Depth", depth == null ? "Not recorded" : `${depth} m`],
-    [
-      "Concentration",
-      `${formatConcentration(piecesPerCubicMetre(y, models.preprocessing.offset))} pieces/m³`,
-    ],
+    ["Concentration", `${formatConcentration(conc)} pieces/m³`],
     ["log10(c + 0.001)", fixed(y)],
     ["lag_acc", fixed(samples.lagAcc[index] ?? Number.NaN)],
     [

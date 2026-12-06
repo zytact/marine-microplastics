@@ -11,6 +11,7 @@ import { BenchmarkChart } from "./BenchmarkChart.tsx";
 const FOLDS = 5;
 const REFERENCE_KEYS: readonly ModelKey[] = ["familyMeanPerSample", "familyMeanPerStudy"];
 const PROTOCOL_KEYS: readonly ModelKey[] = ["protocolOnly", "constrained", "physics"];
+const MESH_AWARE_KEYS: readonly ModelKey[] = ["baseline", "protocolOnly", "constrained", "physics"];
 
 function bestOf(
   scores: readonly ScoredModel[],
@@ -144,18 +145,42 @@ function ExternalScores() {
   const aomi = external.aomi.scores;
   const reference = bestOf(aomi, (key) => REFERENCE_KEYS.includes(key));
   const trained = bestOf(aomi, (key) => !REFERENCE_KEYS.includes(key) && key !== "oracle");
+  const referenceWinsAomi =
+    reference !== undefined && trained !== undefined && reference.mae < trained.mae;
+  const meshBeatsAllDepths = external.pumpAndBottle.every((run) => {
+    const worstMesh = Math.max(
+      ...run.scores.filter((s) => MESH_AWARE_KEYS.includes(s.key)).map((s) => s.mae),
+    );
+    const bestNonMesh = Math.min(
+      ...run.scores
+        .filter((s) => REFERENCE_KEYS.includes(s.key) || s.key === "locationTime")
+        .map((s) => s.mae),
+    );
+    return worstMesh < bestNonMesh;
+  });
+  const depthWinners = new Set(
+    external.pumpAndBottle.map((run) => bestOf(run.scores, (key) => key !== "oracle")?.key),
+  );
+  const currentPumpWinner = pumpRun ? bestOf(pumpRun.scores, (key) => key !== "oracle") : undefined;
   return (
     <>
       <Panel
-        title={`AOMI surface nets, ${count(external.aomi.samples)} samples in ${external.aomi.groups} groups`}
+        title={`External test, ${count(external.samples)} samples in ${external.groups} groups`}
       >
-        <ScoreBars scores={external.aomi.scores} />
+        <p className="text-xs text-slate-400">
+          AOMI surface nets ({count(external.aomi.samples)} samples in {external.aomi.groups}{" "}
+          groups)
+        </p>
+        <div className="mt-2">
+          <ScoreBars scores={external.aomi.scores} />
+        </div>
         <div className="mt-2">
           {reference && trained && (
-            <Note tone="warning">
-              No trained model beats the {reference.label} baseline (MAE {fixed(reference.mae)}).
-              The best trained model, {trained.label}, scores {fixed(trained.mae)}. Protocol models
-              score {maeRange(aomi, PROTOCOL_KEYS)}.
+            <Note tone={referenceWinsAomi ? "warning" : "neutral"}>
+              {referenceWinsAomi
+                ? `No trained model beats the ${reference.label} baseline (MAE ${fixed(reference.mae)}). The best trained model, ${trained.label}, scores ${fixed(trained.mae)}.`
+                : `The best trained model, ${trained.label} (MAE ${fixed(trained.mae)}), beats the ${reference.label} baseline (${fixed(reference.mae)}).`}{" "}
+              Protocol models score {maeRange(aomi, PROTOCOL_KEYS)}.
             </Note>
           )}
         </div>
@@ -177,8 +202,13 @@ function ExternalScores() {
           <ScoreBars scores={pumpRun.scores} />
           <div className="mt-2">
             <Note>
-              Models that see mesh size beat family constants and location and time at every assumed
-              depth, but the winning model changes with the depth assumption.
+              {meshBeatsAllDepths
+                ? "Models that see mesh size beat family constants and location and time at every assumed depth"
+                : "Mesh-aware models do not beat family constants at every assumed depth"}
+              {currentPumpWinner
+                ? `, with ${currentPumpWinner.label} leading at ${pumpRun.pumpDepthM} m (MAE ${fixed(currentPumpWinner.mae)}).`
+                : "."}
+              {depthWinners.size > 1 ? " The winning model changes with the depth assumption." : ""}
             </Note>
           </div>
         </Panel>

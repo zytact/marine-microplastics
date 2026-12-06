@@ -53,14 +53,22 @@ export function cellIndex(row: number, col: number): number {
   return row * GRID_COLS + col;
 }
 
+export function gridToLatLon(gridY: number, gridX: number): LatLon {
+  return { lat: gridY - 89.5, lon: gridX - 179.5 };
+}
+
 export function cellCenter(cell: number): LatLon {
-  return { lat: Math.floor(cell / GRID_COLS) - 89.5, lon: (cell % GRID_COLS) - 179.5 };
+  return gridToLatLon(Math.floor(cell / GRID_COLS), cell % GRID_COLS);
 }
 
 export function cellAt(gridY: number, gridX: number): number {
   const row = Math.min(Math.max(Math.round(gridY), 0), GRID_ROWS - 1);
   const col = ((Math.round(gridX) % GRID_COLS) + GRID_COLS) % GRID_COLS;
   return cellIndex(row, col);
+}
+
+export function isOceanLatLon(grid: DriftGrid, at: LatLon): boolean {
+  return grid.ocean[cellAt(at.lat + 89.5, at.lon + 179.5)] === 1;
 }
 
 export function nearestOceanCell(grid: DriftGrid, target: LatLon): number {

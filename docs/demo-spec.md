@@ -68,7 +68,7 @@ Runs with `.venv/bin/python demo/scripts/export_data.py` from the repository roo
   - Play / Pause toggle (`Space` shortcut when focused outside inputs).
   - Reset / Re-seed uniform ocean button.
   - Speed selector (`1x`, `3x`, `6x`).
-  - Interactive timeline scrubber (`Year 0.0` to `Year 5.0`, displaying current step `k / 365` and elapsed days) that smoothly steps forward or replays deterministically from seed 0 when scrubbed backward.
+  - Interactive timeline scrubber (`Year 0.0` to `Year 5.0`, displaying current step `k / 365` and elapsed days) that smoothly steps forward or replays deterministically from the current seed when scrubbed backward.
   - Layer toggles:
     - Animated particles ON/OFF (colored along a perceptual teal-to-amber velocity/density ramp).
     - Smoothed 5-year `lag_acc` density heatmap overlay ON/OFF (mapped directly onto the globe surface from `core.lagrangian_accumulation_field()`).
@@ -107,7 +107,7 @@ Runs with `.venv/bin/python demo/scripts/export_data.py` from the repository roo
 ### Mode 4: protocol vs. geography and honest uncertainty probe
 
 - Framed explicitly around why clicking the ocean cannot reliably predict microplastic counts without protocol and calibrated uncertainty.
-- Interactive globe picking: click anywhere on the ocean surface (or choose presets: North Pacific Gyre, North Atlantic, Coastal Shelf, Southern Ocean) to place a 3D ocean pin and read its exact `lat`, `lon`, and interpolated `lag_acc` accumulation value.
+- Interactive globe picking: click anywhere on the ocean surface (or choose presets: North Pacific Gyre, North Atlantic, Coastal Shelf, Southern Ocean) to place a 3D ocean pin and read its exact `lat`, `lon`, and nearest ocean cell `lag_acc` accumulation value.
 - Protocol controls:
   - Sampler family: `surface net`, `pump`, `bulk water`.
   - Mesh size slider on a logarithmic scale (`0.01 mm` to `5.0 mm`, with preset ticks `0.02 mm`, `0.10 mm`, `0.335 mm` standard manta/neuston, `1.0 mm`).

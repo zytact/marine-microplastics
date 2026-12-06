@@ -7,21 +7,21 @@ import { coastlinePolylines, graticulePolylines, segmentGeometry } from "./lines
 import { ATMOSPHERE_FRAGMENT, ATMOSPHERE_VERTEX, EARTH_FRAGMENT, EARTH_VERTEX } from "./shaders.ts";
 import { oceanTexture } from "./textures.ts";
 
-const srgb = (value: string) => new Vector3(...hex(value));
+const rgbVector = (value: string) => new Vector3(...hex(value));
 
 export function Earth() {
   const { grid, coastlines } = useDataset();
   const earthUniforms = useMemo(
     () => ({
       uOcean: { value: oceanTexture(grid) },
-      uOceanDeep: { value: srgb("#061426") },
-      uOceanShelf: { value: srgb("#0d2a45") },
-      uLand: { value: srgb("#1a2433") },
-      uRim: { value: srgb("#2dd4bf") },
+      uOceanDeep: { value: rgbVector("#061426") },
+      uOceanShelf: { value: rgbVector("#0d2a45") },
+      uLand: { value: rgbVector("#1a2433") },
+      uRim: { value: rgbVector("#2dd4bf") },
     }),
     [grid],
   );
-  const atmosphereUniforms = useMemo(() => ({ uColor: { value: srgb("#2b9fd9") } }), []);
+  const atmosphereUniforms = useMemo(() => ({ uColor: { value: rgbVector("#2b9fd9") } }), []);
   const coastGeometry = useMemo(
     () => segmentGeometry(coastlinePolylines(coastlines), RADIUS.coastline),
     [coastlines],

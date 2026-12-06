@@ -3,7 +3,17 @@ export interface Random {
   normal(): number;
 }
 
-export function seededRandom(seed: number): Random {
+export interface RandomSnapshot {
+  state: number;
+  spareNormal: number | null;
+}
+
+export interface SnapshotRandom extends Random {
+  snapshot(): RandomSnapshot;
+  restore(snapshot: RandomSnapshot): void;
+}
+
+export function seededRandom(seed: number): SnapshotRandom {
   let state = seed >>> 0;
   let spareNormal: number | null = null;
 
@@ -27,5 +37,12 @@ export function seededRandom(seed: number): Random {
     return radius * Math.cos(angle);
   };
 
-  return { uniform, normal };
+  const snapshot = (): RandomSnapshot => ({ state, spareNormal });
+
+  const restore = (saved: RandomSnapshot): void => {
+    state = saved.state;
+    spareNormal = saved.spareNormal;
+  };
+
+  return { uniform, normal, snapshot, restore };
 }

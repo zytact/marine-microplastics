@@ -120,4 +120,14 @@ describe("DriftSimulation", () => {
     simulation.seek(10);
     expect(simulation.particles.x).toEqual(reseededStep10);
   });
+
+  it("restores across keyframe boundaries identically to a fresh forward run", () => {
+    const scrubbed = new DriftSimulation(grid, 300);
+    scrubbed.seek(70);
+    scrubbed.seek(33);
+    const fresh = new DriftSimulation(grid, 300);
+    fresh.seek(33);
+    expect(scrubbed.particles.x).toEqual(fresh.particles.x);
+    expect(scrubbed.particles.y).toEqual(fresh.particles.y);
+  });
 });

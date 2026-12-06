@@ -1,16 +1,8 @@
 import type { ReactNode } from "react";
 
-export function Panel({
-  title,
-  children,
-  className = "",
-}: {
-  title?: string;
-  children: ReactNode;
-  className?: string;
-}) {
+export function Panel({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section className={`glass rounded-2xl p-4 ${className}`}>
+    <section className="glass rounded-2xl p-4">
       {title && (
         <h2 className="mb-3 text-[13px] font-semibold tracking-wide text-slate-100">{title}</h2>
       )}

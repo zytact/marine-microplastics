@@ -21,7 +21,8 @@ export function SamplePoints() {
   const split = useWorkbench((state) => state.split);
   const probeFamily = useWorkbench((state) => state.probe.family);
   const selected = useWorkbench((state) => state.selectedSample);
-  const pickable = mode === "audit" || mode === "splits";
+  const selectable = mode === "audit";
+  const hoverable = mode === "audit" || mode === "splits";
 
   const layer = useMemo(() => {
     const created = new PointLayer(samples.count, RADIUS.samples, false);
@@ -38,6 +39,9 @@ export function SamplePoints() {
   useEffect(() => {
     writeSampleStyle(samples, { mode, audit, split, probeFamily, selected }, layer.arrays);
     layer.upload("aColor", "aSize", "aRing");
+    if (selected !== null && (layer.arrays.aSize[selected] ?? 0) <= 0) {
+      useWorkbench.setState({ selectedSample: null });
+    }
   }, [samples, layer, mode, audit, split, probeFamily, selected]);
 
   useFrame(({ gl }) => {
@@ -48,14 +52,18 @@ export function SamplePoints() {
   const size = useThree((state) => state.size);
   const pick = (point: ScreenPoint) => pickSample(layer, camera, point, size);
   useGlobeClick((point) => {
-    if (pickable) useWorkbench.setState({ selectedSample: pick(point) });
+    if (selectable) useWorkbench.setState({ selectedSample: pick(point) });
   });
-  const hovered = useHoveredSample(pickable, pick);
+  const hovered = useHoveredSample(hoverable, pick);
+  const visibleHover =
+    hovered !== null && hovered !== selected && (layer.arrays.aSize[hovered] ?? 0) > 0
+      ? hovered
+      : null;
 
   return (
     <>
       <points geometry={layer.geometry} material={layer.material} frustumCulled={false} />
-      {hovered !== null && hovered !== selected && <SampleTooltip index={hovered} />}
+      {visibleHover !== null && <SampleTooltip index={visibleHover} />}
     </>
   );
 }
@@ -81,10 +89,17 @@ function useHoveredSample(
         element.style.cursor = index === null ? "" : "pointer";
       });
     };
+    const leave = () => {
+      cancelAnimationFrame(frame);
+      setHovered(null);
+      element.style.cursor = "";
+    };
     element.addEventListener("pointermove", move);
+    element.addEventListener("pointerleave", leave);
     return () => {
       cancelAnimationFrame(frame);
       element.removeEventListener("pointermove", move);
+      element.removeEventListener("pointerleave", leave);
       element.style.cursor = "";
     };
   }, [enabled, element]);
