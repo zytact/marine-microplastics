@@ -14,14 +14,14 @@ export function Earth() {
   const earthUniforms = useMemo(
     () => ({
       uOcean: { value: oceanTexture(grid) },
-      uOceanDeep: { value: rgbVector("#061426") },
-      uOceanShelf: { value: rgbVector("#0d2a45") },
-      uLand: { value: rgbVector("#1a2433") },
-      uRim: { value: rgbVector("#2dd4bf") },
+      uOceanDeep: { value: rgbVector("#05070a") },
+      uOceanShelf: { value: rgbVector("#0b0f15") },
+      uLand: { value: rgbVector("#121316") },
+      uRim: { value: rgbVector("#94a3b8") },
     }),
     [grid],
   );
-  const atmosphereUniforms = useMemo(() => ({ uColor: { value: rgbVector("#2b9fd9") } }), []);
+  const atmosphereUniforms = useMemo(() => ({ uColor: { value: rgbVector("#cbd5e1") } }), []);
   const coastGeometry = useMemo(
     () => segmentGeometry(coastlinePolylines(coastlines), RADIUS.coastline),
     [coastlines],
@@ -46,10 +46,10 @@ export function Earth() {
         />
       </mesh>
       <lineSegments geometry={graticuleGeometry}>
-        <lineBasicMaterial color="#4f7cac" transparent opacity={0.22} depthWrite={false} />
+        <lineBasicMaterial color="#ffffff" transparent opacity={0.05} depthWrite={false} />
       </lineSegments>
       <lineSegments geometry={coastGeometry}>
-        <lineBasicMaterial color="#a5f3fc" transparent opacity={0.82} depthWrite={false} />
+        <lineBasicMaterial color="#71717a" transparent opacity={0.9} depthWrite={false} />
       </lineSegments>
       <mesh scale={RADIUS.atmosphere}>
         <sphereGeometry args={[1, 96, 64]} />

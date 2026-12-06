@@ -54,9 +54,13 @@ export function formatConcentration(value: number): string {
   return value.toLocaleString("en-US", { maximumSignificantDigits: 3 });
 }
 
-export function formatLatLon({ lat, lon }: LatLon): string {
+export function formatLatLon({ lat, lon }: LatLon, digits = 2): string {
   const ns = lat >= 0 ? "N" : "S";
   const wrapped = ((((lon + 180) % 360) + 360) % 360) - 180;
   const ew = wrapped >= 0 ? "E" : "W";
-  return `${Math.abs(lat).toFixed(2)}° ${ns}, ${Math.abs(wrapped).toFixed(2)}° ${ew}`;
+  return `${Math.abs(lat).toFixed(digits)}° ${ns}, ${Math.abs(wrapped).toFixed(digits)}° ${ew}`;
+}
+
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

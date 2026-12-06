@@ -3,12 +3,12 @@ import type { Samples } from "../data/schema.ts";
 import type { FocusId } from "../state/store.ts";
 
 export const FOCUS_CHIPS: readonly { id: FocusId; label: string; detail: string }[] = [
-  { id: "all", label: "All samples", detail: "NCEI and external" },
-  { id: "barrows", label: "Barrows 2018", detail: "grab samples" },
-  { id: "dehm", label: "Dehm 2020", detail: "Niskin bottles" },
-  { id: "arteaga", label: "Arteaga 2024", detail: "bongo net" },
-  { id: "aomi", label: "AOMI external", detail: "surface nets" },
-  { id: "outsidePumps", label: "Outside pumps and bottles", detail: "external" },
+  { id: "all", label: "All", detail: "NCEI and external samples" },
+  { id: "barrows", label: "Barrows 2018", detail: "Grab samples, unit fix" },
+  { id: "dehm", label: "Dehm 2020", detail: "Niskin bottles, unit fix" },
+  { id: "arteaga", label: "Arteaga 2024", detail: "Bongo net, unverified" },
+  { id: "aomi", label: "AOMI nets", detail: "External surface nets" },
+  { id: "outsidePumps", label: "Outside pumps", detail: "External pumps and bottles" },
 ];
 
 export function matchesFocus(samples: Samples, focus: FocusId, index: number): boolean {

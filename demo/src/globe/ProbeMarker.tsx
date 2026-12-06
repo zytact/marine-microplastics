@@ -6,11 +6,9 @@ import { useDataset } from "../data/runtime.ts";
 import { EARTH_RADIUS_KM } from "../geo.ts";
 import { isOceanLatLon } from "../sim/grid.ts";
 import { flyTo, patch, useWorkbench } from "../state/store.ts";
-import { formatLatLon } from "../ui/format.ts";
 import { RADIUS, vectorFromLatLon } from "./coords.ts";
 import { circlePolyline, segmentGeometry } from "./lines.ts";
 import { surfaceAt, useGlobeClick } from "./pointer.ts";
-import { SurfaceLabel } from "./SurfaceLabel.tsx";
 
 const STEM_LENGTH = 0.09;
 
@@ -46,21 +44,16 @@ export function ProbeMarker() {
   return (
     <group>
       <lineSegments geometry={ring}>
-        <lineBasicMaterial color="#fbbf24" transparent opacity={0.85} depthWrite={false} />
+        <lineBasicMaterial color="#fafafa" transparent opacity={0.55} depthWrite={false} />
       </lineSegments>
       <mesh position={stem.position} quaternion={stem.quaternion}>
         <cylinderGeometry args={[0.0035, 0.0035, STEM_LENGTH, 8]} />
-        <meshBasicMaterial color="#fde68a" />
+        <meshBasicMaterial color="#a1a1aa" />
       </mesh>
       <mesh position={stem.head}>
-        <sphereGeometry args={[0.012, 16, 12]} />
-        <meshBasicMaterial color="#fbbf24" />
+        <sphereGeometry args={[0.011, 16, 12]} />
+        <meshBasicMaterial color="#fafafa" />
       </mesh>
-      <SurfaceLabel at={at}>
-        <div className="pointer-events-none ml-4 -translate-y-[160%] rounded-md bg-slate-950/80 px-2 py-1 text-[11px] whitespace-nowrap text-amber-100 tabular-nums ring-1 ring-amber-300/30">
-          {formatLatLon(at)}. Ring radius {FAR_FROM_FAMILY_KM} km
-        </div>
-      </SurfaceLabel>
     </group>
   );
 }

@@ -3,9 +3,18 @@ import { ARCHIVE_COLORS, MUTED_COLOR, TEST_COLOR, TRAIN_COLOR } from "../color/r
 import { useDataset } from "../data/runtime.ts";
 import { ARCHIVES, type ModelKey, type ScoredModel } from "../data/schema.ts";
 import { patch, useWorkbench, type SplitView } from "../state/store.ts";
-import { Note, Panel, Segmented, Stat } from "../ui/controls.tsx";
+import {
+  Callout,
+  Caption,
+  Disclosure,
+  Metric,
+  MetricGrid,
+  MetricRow,
+  Section,
+  Segmented,
+} from "../ui/controls.tsx";
 import { count, fixed, signed } from "../ui/format.ts";
-import { CategoryLegend } from "../ui/Legend.tsx";
+import { CategoryLegend, LegendCard } from "../ui/Legend.tsx";
 import { BenchmarkChart } from "./BenchmarkChart.tsx";
 
 const FOLDS = 5;
@@ -26,90 +35,91 @@ function maeRange(scores: readonly ScoredModel[], keys: readonly ModelKey[]): st
 }
 
 const VIEWS: readonly { value: SplitView; label: string }[] = [
-  { value: "random", label: "Random folds" },
-  { value: "study", label: "Study folds" },
+  { value: "random", label: "Random" },
+  { value: "study", label: "Study" },
   { value: "external", label: "External" },
 ];
 
 const DESCRIPTIONS: Record<SplitView, string> = {
   random:
-    "Each sample lands in a fold at random. Test points (amber) sit on the same cruise tracks as training points (blue), so the model is graded on neighbors of samples it already saw.",
+    "Test samples (amber) share cruise tracks with training samples (blue), so the model is graded on neighbors it already saw.",
   study:
-    "Whole studies move between folds together. Every amber point belongs to a study the model never saw, which is the situation a new survey faces.",
+    "Whole studies move between folds. Every amber sample comes from a study the model never saw.",
   external:
-    "Samples from AOMI v4.0, PANGAEA and the Zhao et al. 2025 compilation never appear in NCEI. Models trained on all of NCEI are scored on them here.",
+    "AOMI v4.0, PANGAEA and Zhao et al. 2025 samples never appear in NCEI. Models trained on all of NCEI are scored on them.",
 };
 
-export function SplitsControls() {
+type ExternalSet = "aomi" | "pumps";
+
+function SplitPicker() {
   const { view, fold } = useWorkbench((state) => state.split);
   return (
-    <>
-      <Panel title="Split view">
-        <Segmented
-          label="Split view"
-          options={VIEWS}
-          value={view}
-          onChange={(value) => patch("split", { view: value })}
-        />
-        {view !== "external" && (
-          <div className="mt-3">
+    <Section title="Split">
+      <Segmented
+        size="lg"
+        label="Split view"
+        options={VIEWS}
+        value={view}
+        onChange={(value) => patch("split", { view: value })}
+      />
+      {view !== "external" && (
+        <div className="mt-3 flex items-center gap-3">
+          <span className="text-[13px] text-fg-dim">Test fold</span>
+          <div className="flex-1">
             <Segmented
               label="Test fold"
               options={Array.from({ length: FOLDS }, (_, value) => ({
                 value,
-                label: `Fold ${value + 1}`,
+                label: String(value + 1),
               }))}
               value={fold}
               onChange={(value) => patch("split", { fold: value })}
             />
           </div>
-        )}
-        <p className="mt-3 text-xs leading-relaxed text-slate-300">{DESCRIPTIONS[view]}</p>
-      </Panel>
-    </>
+        </div>
+      )}
+      <div className="mt-4">
+        <Caption>{DESCRIPTIONS[view]}</Caption>
+      </div>
+    </Section>
   );
 }
 
 function SplitScores() {
   const { splits } = useDataset().benchmarks;
-  const view = useWorkbench((state) => state.split.view);
+  const drop = splits.groupedR2 - splits.randomR2Mean;
   return (
-    <Panel title="Baseline LightGBM scores">
-      <div className="grid grid-cols-2 gap-2">
-        <Stat
-          label="Random split R²"
-          value={fixed(splits.randomR2Mean)}
-          tone={view === "random" ? "accent" : "neutral"}
-          hint={`10-seed mean, seed 0 gives ${fixed(splits.randomR2Seed0)}`}
-        />
-        <Stat label="Random split MAE" value={fixed(splits.randomMaeMean)} hint="log10 units" />
-        <Stat
-          label="Study-grouped R²"
-          value={fixed(splits.groupedR2)}
-          tone={view === "study" ? "accent" : "neutral"}
-          hint={`${signed(splits.groupedR2 - splits.randomR2Mean)} against random`}
-        />
-        <Stat
-          label="Location and time only"
-          value={fixed(splits.locationTimeR2)}
-          tone="bad"
-          hint="Study-grouped R²"
-        />
-        <Stat label="Protocol only" value={fixed(splits.protocolR2)} hint="Study-grouped R²" />
-        <Stat
-          label="Study identity alone"
-          value={fixed(splits.studyIcc)}
-          hint={`Intraclass correlation. Study-constant oracle R² ${fixed(splits.oracleR2)}`}
-        />
+    <Section title="Baseline LightGBM, R²">
+      <MetricGrid>
+        <MetricRow>
+          <Metric
+            size="lg"
+            label="Random to study folds"
+            value={signed(drop)}
+            tone="bad"
+            hint={`${fixed(splits.randomR2Mean)} random, ${fixed(splits.groupedR2)} study-grouped`}
+          />
+        </MetricRow>
+        <MetricRow>
+          <Metric
+            label="Location and time"
+            value={fixed(splits.locationTimeR2)}
+            tone={splits.locationTimeR2 < 0 ? "bad" : "neutral"}
+          />
+          <Metric label="Protocol only" value={fixed(splits.protocolR2)} />
+        </MetricRow>
+        <MetricRow>
+          <Metric label="Study ICC" value={fixed(splits.studyIcc)} />
+          <Metric label="Study-constant oracle" value={fixed(splits.oracleR2)} />
+        </MetricRow>
+      </MetricGrid>
+      <div className="mt-4">
+        <Caption>
+          Random splits overstate transfer across {count(splits.samples)} samples in{" "}
+          {splits.studies} studies. Coordinates and dates carry nothing to unseen studies.
+        </Caption>
       </div>
-      <div className="mt-2">
-        <Note>
-          Random splits overstate transfer by {fixed(splits.randomR2Mean - splits.groupedR2)} R²
-          across {count(splits.samples)} samples in {splits.studies} studies. Coordinates and dates
-          alone carry nothing to unseen studies.
-        </Note>
-      </div>
-    </Panel>
+    </Section>
   );
 }
 
@@ -119,115 +129,139 @@ function ScoreBars({ scores }: { scores: readonly ScoredModel[] }) {
     .sort((a, b) => a.mae - b.mae);
   const worst = Math.max(...ranked.map((score) => score.mae));
   return (
-    <ul className="space-y-1">
+    <ul className="space-y-2">
       {ranked.map((score, rank) => (
-        <li key={score.key} className="grid grid-cols-[1fr_auto] items-center gap-x-2 text-[11px]">
-          <span className={rank === 0 ? "font-semibold text-teal-200" : "text-slate-300"}>
-            {score.label}
-          </span>
-          <span className="text-right text-slate-100 tabular-nums">{fixed(score.mae, 3)}</span>
-          <span className="col-span-2 h-1 rounded-full bg-slate-800">
-            <span
-              className={`block h-1 rounded-full ${rank === 0 ? "bg-teal-300" : "bg-slate-500"}`}
+        <li key={score.key} className="text-xs">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className={`truncate ${rank === 0 ? "text-fg" : "text-fg-dim"}`}>
+              {score.label}
+            </span>
+            <span className={`tabular-nums ${rank === 0 ? "text-fg" : "text-fg-dim"}`}>
+              {fixed(score.mae)}
+            </span>
+          </div>
+          <div className="mt-1 h-0.5 bg-[#1f1f1f]">
+            <div
+              className={`h-0.5 ${rank === 0 ? "bg-blue" : "bg-fg-mute"}`}
               style={{ width: `${(score.mae / worst) * 100}%` }}
             />
-          </span>
+          </div>
         </li>
       ))}
     </ul>
   );
 }
 
-function ExternalScores() {
-  const { external } = useDataset().benchmarks;
-  const [depthIndex, setDepthIndex] = useState(Math.floor(external.pumpAndBottle.length / 2));
-  const pumpRun = external.pumpAndBottle[depthIndex];
-  const aomi = external.aomi.scores;
-  const reference = bestOf(aomi, (key) => REFERENCE_KEYS.includes(key));
-  const trained = bestOf(aomi, (key) => !REFERENCE_KEYS.includes(key) && key !== "oracle");
-  const referenceWinsAomi =
+function AomiScores() {
+  const { aomi } = useDataset().benchmarks.external;
+  const reference = bestOf(aomi.scores, (key) => REFERENCE_KEYS.includes(key));
+  const trained = bestOf(aomi.scores, (key) => !REFERENCE_KEYS.includes(key) && key !== "oracle");
+  const referenceWins =
     reference !== undefined && trained !== undefined && reference.mae < trained.mae;
-  const meshBeatsAllDepths = external.pumpAndBottle.every((run) => {
+  return (
+    <>
+      <Caption>
+        {count(aomi.samples)} surface-net samples in {aomi.groups} groups
+      </Caption>
+      <ScoreBars scores={aomi.scores} />
+      {reference && trained && (
+        <Callout tone={referenceWins ? "warning" : "neutral"}>
+          {referenceWins
+            ? `No trained model beats the ${reference.label} (MAE ${fixed(reference.mae)}). Best trained: ${trained.label}, ${fixed(trained.mae)}.`
+            : `${trained.label} (MAE ${fixed(trained.mae)}) beats the ${reference.label} (${fixed(reference.mae)}).`}{" "}
+          Protocol models score {maeRange(aomi.scores, PROTOCOL_KEYS)}.
+        </Callout>
+      )}
+    </>
+  );
+}
+
+function PumpScores() {
+  const runs = useDataset().benchmarks.external.pumpAndBottle;
+  const [depthIndex, setDepthIndex] = useState(Math.floor(runs.length / 2));
+  const run = runs[depthIndex];
+  if (!run) return null;
+  const meshBeatsAllDepths = runs.every((candidate) => {
     const worstMesh = Math.max(
-      ...run.scores.filter((s) => MESH_AWARE_KEYS.includes(s.key)).map((s) => s.mae),
+      ...candidate.scores.filter((s) => MESH_AWARE_KEYS.includes(s.key)).map((s) => s.mae),
     );
     const bestNonMesh = Math.min(
-      ...run.scores
+      ...candidate.scores
         .filter((s) => REFERENCE_KEYS.includes(s.key) || s.key === "locationTime")
         .map((s) => s.mae),
     );
     return worstMesh < bestNonMesh;
   });
   const depthWinners = new Set(
-    external.pumpAndBottle.map((run) => bestOf(run.scores, (key) => key !== "oracle")?.key),
+    runs.map((candidate) => bestOf(candidate.scores, (key) => key !== "oracle")?.key),
   );
-  const currentPumpWinner = pumpRun ? bestOf(pumpRun.scores, (key) => key !== "oracle") : undefined;
+  const winner = bestOf(run.scores, (key) => key !== "oracle");
+  const locationTime = run.scores.find((s) => s.key === "locationTime")?.mae ?? Number.NaN;
   return (
     <>
-      <Panel
-        title={`External test, ${count(external.samples)} samples in ${external.groups} groups`}
-      >
-        <p className="text-xs text-slate-400">
-          AOMI surface nets ({count(external.aomi.samples)} samples in {external.aomi.groups}{" "}
-          groups)
-        </p>
-        <div className="mt-2">
-          <ScoreBars scores={external.aomi.scores} />
+      <Caption>{count(run.samples)} samples outside NCEI</Caption>
+      <div className="flex items-center gap-3">
+        <span className="text-[13px] whitespace-nowrap text-fg-dim">Pump depth</span>
+        <div className="flex-1">
+          <Segmented
+            label="Assumed compilation pump depth"
+            options={runs.map((candidate, index) => ({
+              value: index,
+              label: `${candidate.pumpDepthM} m`,
+            }))}
+            value={depthIndex}
+            onChange={setDepthIndex}
+          />
         </div>
-        <div className="mt-2">
-          {reference && trained && (
-            <Note tone={referenceWinsAomi ? "warning" : "neutral"}>
-              {referenceWinsAomi
-                ? `No trained model beats the ${reference.label} baseline (MAE ${fixed(reference.mae)}). The best trained model, ${trained.label}, scores ${fixed(trained.mae)}.`
-                : `The best trained model, ${trained.label} (MAE ${fixed(trained.mae)}), beats the ${reference.label} baseline (${fixed(reference.mae)}).`}{" "}
-              Protocol models score {maeRange(aomi, PROTOCOL_KEYS)}.
-            </Note>
-          )}
-        </div>
-      </Panel>
-      {pumpRun && (
-        <Panel title={`Pumps and bottles outside NCEI, ${count(pumpRun.samples)} samples`}>
-          <div className="mb-2 space-y-1.5">
-            <div className="text-[11px] text-slate-400">Assumed depth of compilation pumps</div>
-            <Segmented
-              label="Assumed compilation pump depth"
-              options={external.pumpAndBottle.map((run, index) => ({
-                value: index,
-                label: `${run.pumpDepthM} m`,
-              }))}
-              value={depthIndex}
-              onChange={setDepthIndex}
-            />
-          </div>
-          <ScoreBars scores={pumpRun.scores} />
-          <div className="mt-2">
-            <Note>
-              {meshBeatsAllDepths
-                ? `Models that see mesh size (MAE ${maeRange(pumpRun.scores, MESH_AWARE_KEYS)}) beat family constants (${maeRange(pumpRun.scores, REFERENCE_KEYS)}) and location and time (${fixed(pumpRun.scores.find((s) => s.key === "locationTime")?.mae ?? Number.NaN, 2)}) at every assumed depth`
-                : "Mesh-aware models do not beat family constants at every assumed depth"}
-              {currentPumpWinner
-                ? `, with ${currentPumpWinner.label} leading at ${pumpRun.pumpDepthM} m (MAE ${fixed(currentPumpWinner.mae)}).`
-                : "."}
-              {depthWinners.size > 1 ? " The winning model changes with the depth assumption." : ""}
-            </Note>
-          </div>
-        </Panel>
-      )}
+      </div>
+      <ScoreBars scores={run.scores} />
+      <Callout>
+        {meshBeatsAllDepths
+          ? `Models that see mesh size (${maeRange(run.scores, MESH_AWARE_KEYS)}) beat family constants (${maeRange(run.scores, REFERENCE_KEYS)}) and location and time (${fixed(locationTime, 2)}) at every assumed depth`
+          : "Mesh-aware models do not beat family constants at every assumed depth"}
+        {winner ? `. ${winner.label} leads at ${run.pumpDepthM} m.` : "."}
+        {depthWinners.size > 1 ? " The winner changes with the depth assumption." : ""}
+      </Callout>
     </>
   );
 }
 
-export function SplitsContext() {
+function ExternalScores() {
+  const { external } = useDataset().benchmarks;
+  const [set, setSet] = useState<ExternalSet>("aomi");
+  return (
+    <Section title={`External test, MAE on ${count(external.samples)} samples`}>
+      <div className="space-y-4">
+        <Segmented
+          label="External sample set"
+          options={[
+            { value: "aomi", label: "AOMI nets" },
+            { value: "pumps", label: "Pumps and bottles" },
+          ]}
+          value={set}
+          onChange={setSet}
+        />
+        {set === "aomi" ? <AomiScores /> : <PumpScores />}
+      </div>
+    </Section>
+  );
+}
+
+export function SplitsRail() {
   const view = useWorkbench((state) => state.split.view);
+  const models = useDataset().benchmarks.benchmark.filter((row) => row.r2Min !== null).length;
   return (
     <>
+      <SplitPicker />
       {view === "external" ? <ExternalScores /> : <SplitScores />}
-      <BenchmarkChart />
+      <Disclosure title={`All ${models} models and bootstrap`}>
+        <BenchmarkChart />
+      </Disclosure>
     </>
   );
 }
 
-export function SplitsDock() {
+export function SplitsStage() {
   const view = useWorkbench((state) => state.split.view);
   const fold = useWorkbench((state) => state.split.fold);
   const items =
@@ -244,8 +278,8 @@ export function SplitsDock() {
           { label: `Test fold ${fold + 1}`, color: TEST_COLOR },
         ];
   return (
-    <div className="glass rounded-2xl px-4 py-3">
+    <LegendCard>
       <CategoryLegend items={items} />
-    </div>
+    </LegendCard>
   );
 }

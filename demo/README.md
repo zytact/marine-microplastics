@@ -32,14 +32,16 @@ pnpm build
 
 ## Keyboard
 
-| Key    | Action                                   |
-| ------ | ---------------------------------------- |
-| 1 to 4 | Switch mode                              |
-| Space  | Play or pause the drift                  |
-| P      | Presentation mode, hides the side panels |
-| R      | Reset the camera                         |
-| A      | Toggle auto-rotation                     |
-| Esc    | Close the sample inspector               |
+The header buttons show their shortcut in a tooltip.
+
+| Key    | Action                                      |
+| ------ | ------------------------------------------- |
+| 1 to 4 | Switch mode                                 |
+| Space  | Play or pause the drift                     |
+| P      | Presentation mode, hides the inspector rail |
+| R      | Reset the camera                            |
+| A      | Toggle auto-rotation                        |
+| Esc    | Close the sample inspector                  |
 
 ## What the browser simulation reproduces
 

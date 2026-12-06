@@ -16,9 +16,20 @@ import {
   type FocusId,
   type UnitView,
 } from "../state/store.ts";
-import { Note, Panel, Segmented, Select, Stat } from "../ui/controls.tsx";
+import {
+  Callout,
+  Caption,
+  Disclosure,
+  ListButton,
+  Metric,
+  MetricGrid,
+  MetricRow,
+  Section,
+  Segmented,
+  Select,
+} from "../ui/controls.tsx";
 import { count, fixed, formatConcentration, formatLatLon } from "../ui/format.ts";
-import { CategoryLegend, Colorbar } from "../ui/Legend.tsx";
+import { CategoryLegend, Colorbar, LegendCard } from "../ui/Legend.tsx";
 
 const UNIT_OPTIONS: readonly { value: UnitView; label: string }[] = [
   { value: "corrected", label: "Corrected" },
@@ -44,125 +55,133 @@ function focusOn(samples: Samples, focus: FocusId): void {
   flyTo({ ...latLonFromVector(centroid), distance: 2.6 });
 }
 
-export function AuditControls() {
+function useFocusCounts(): Record<FocusId, number> {
+  const { samples } = useDataset();
+  return useMemo(() => {
+    const counts: Record<FocusId, number> = {
+      all: 0,
+      barrows: 0,
+      dehm: 0,
+      arteaga: 0,
+      aomi: 0,
+      outsidePumps: 0,
+    };
+    for (const chip of FOCUS_CHIPS) counts[chip.id] = focusIndices(samples, chip.id).length;
+    return counts;
+  }, [samples]);
+}
+
+function UnitFix() {
+  const { unitFix } = useDataset().benchmarks;
+  const units = useWorkbench((state) => state.audit.units);
+  const counts = useFocusCounts();
+  const scores = unitFix[units];
+  const tone = (value: number) => (value < 0 ? "bad" : "neutral");
+  return (
+    <Section title="NCEI archive units">
+      <Segmented
+        size="lg"
+        label="Unit fix"
+        options={UNIT_OPTIONS}
+        value={units}
+        onChange={(value) => patch("audit", { units: value })}
+      />
+      <div className="mt-4">
+        <MetricGrid>
+          <MetricRow>
+            <Metric
+              label="Baseline R²"
+              value={fixed(scores.baselineR2)}
+              tone={tone(scores.baselineR2)}
+            />
+            <Metric
+              label="Constrained R²"
+              value={fixed(scores.constrainedR2)}
+              tone={tone(scores.constrainedR2)}
+            />
+          </MetricRow>
+          <MetricRow>
+            <Metric label="Var(y)" value={fixed(scores.yVariance, 2)} />
+            <Metric label="Baseline MAE" value={fixed(scores.baselineMae)} />
+          </MetricRow>
+        </MetricGrid>
+      </div>
+      <div className="mt-4">
+        <Caption>
+          Barrows 2018 ({count(counts.barrows)} rows) and Dehm 2020 ({count(counts.dehm)}) sit in
+          NCEI 10⁶ times too low. The fix raises Var(y) from {fixed(unitFix.archived.yVariance, 2)}{" "}
+          to {fixed(unitFix.corrected.yVariance, 2)}, so R² across versions is not comparable.
+        </Caption>
+      </div>
+    </Section>
+  );
+}
+
+function Focus() {
+  const { samples } = useDataset();
+  const focus = useWorkbench((state) => state.audit.focus);
+  const counts = useFocusCounts();
+  return (
+    <Section title="Focus" aside={<span className="text-xs text-fg-mute">Click a sample</span>}>
+      {FOCUS_CHIPS.map((chip) => (
+        <div key={chip.id} title={chip.detail}>
+          <ListButton
+            active={focus === chip.id}
+            onClick={() => focusOn(samples, chip.id)}
+            aside={count(counts[chip.id])}
+          >
+            {chip.label}
+          </ListButton>
+        </div>
+      ))}
+    </Section>
+  );
+}
+
+function FiltersAndDisplay() {
   const { samples } = useDataset();
   const audit = useWorkbench((state) => state.audit);
-  const focusCounts = useMemo(
-    () =>
-      Object.fromEntries(
-        FOCUS_CHIPS.map((chip) => [chip.id, focusIndices(samples, chip.id).length]),
-      ),
-    [samples],
-  );
-  const oceans = samples.ocean.names;
   return (
-    <>
-      <Panel title="NCEI archive unit fix">
-        <Segmented
-          label="Unit fix"
-          options={UNIT_OPTIONS}
-          value={audit.units}
-          onChange={(units) => patch("audit", { units })}
-        />
-        <p className="mt-2 text-xs leading-relaxed text-slate-400">
-          Barrows et al. 2018 and Dehm et al. 2020 sit in the NCEI archive 10⁶ times too low. Switch
-          to the archived values to see those rows drop and the scores change.
-        </p>
-      </Panel>
-      <Panel title="Color samples by">
+    <Disclosure title="Filters and display">
+      <div className="space-y-2">
+        <div className="text-[13px] text-fg-dim">Color by</div>
         <Segmented
           label="Color by"
           options={COLOR_OPTIONS}
           value={audit.colorBy}
           onChange={(colorBy) => patch("audit", { colorBy })}
         />
-      </Panel>
-      <Panel title="Quick focus">
-        <div className="grid grid-cols-2 gap-1.5">
-          {FOCUS_CHIPS.map((chip) => (
-            <button
-              key={chip.id}
-              type="button"
-              onClick={() => focusOn(samples, chip.id)}
-              className={`rounded-lg px-2.5 py-1.5 text-left text-xs ring-1 transition ${
-                audit.focus === chip.id
-                  ? "bg-amber-400/15 text-amber-50 ring-amber-300/40"
-                  : "bg-slate-900/60 text-slate-200 ring-white/5 hover:bg-white/5"
-              }`}
-            >
-              <div className="font-medium">{chip.label}</div>
-              <div className="text-[11px] text-slate-400 tabular-nums">
-                {count(focusCounts[chip.id] ?? 0)} {chip.detail}
-              </div>
-            </button>
-          ))}
-        </div>
-      </Panel>
-      <Panel title="Filters">
-        <div className="space-y-2.5">
-          <Select
-            label="Archive"
-            value={audit.archive}
-            options={[
-              { value: ALL, label: "All archives" },
-              ...ARCHIVES.map((value) => ({ value, label: value })),
-            ]}
-            onChange={(archive) => patch("audit", { archive })}
-          />
-          <Select
-            label="Sampler family"
-            value={audit.family}
-            options={[
-              { value: ALL, label: "All families" },
-              ...FAMILIES.map((value) => ({ value, label: value })),
-            ]}
-            onChange={(family) => patch("audit", { family })}
-          />
-          <Select
-            label="Ocean basin"
-            value={audit.ocean}
-            options={[
-              { value: ALL, label: "All basins" },
-              ...oceans.map((value) => ({ value, label: value })),
-            ]}
-            onChange={(ocean) => patch("audit", { ocean })}
-          />
-        </div>
-      </Panel>
-    </>
-  );
-}
-
-function Scorecard() {
-  const { unitFix } = useDataset().benchmarks;
-  const units = useWorkbench((state) => state.audit.units);
-  const scores = unitFix[units];
-  const tone = (value: number) => (value < 0 ? "bad" : "good");
-  return (
-    <Panel title={units === "corrected" ? "Scorecard, corrected units" : "Scorecard, as archived"}>
-      <div className="grid grid-cols-2 gap-2">
-        <Stat
-          label="Baseline, study-grouped R²"
-          value={fixed(scores.baselineR2)}
-          tone={tone(scores.baselineR2)}
-        />
-        <Stat
-          label="Constrained protocol R²"
-          value={fixed(scores.constrainedR2)}
-          tone={tone(scores.constrainedR2)}
-        />
-        <Stat label="Target variance Var(y)" value={fixed(scores.yVariance, 2)} />
-        <Stat label="Baseline MAE (log10)" value={fixed(scores.baselineMae)} />
       </div>
-      <div className="mt-2">
-        <Note>
-          The fix raises Var(y) from {fixed(unitFix.archived.yVariance, 2)} to{" "}
-          {fixed(unitFix.corrected.yVariance, 2)}, while baseline MAE barely moves (
-          {fixed(unitFix.archived.baselineMae)} archived, {fixed(unitFix.corrected.baselineMae)}{" "}
-          corrected). R² values from the two versions are not directly comparable.
-        </Note>
+      <div className="space-y-2">
+        <Select
+          label="Archive"
+          value={audit.archive}
+          options={[
+            { value: ALL, label: "All archives" },
+            ...ARCHIVES.map((value) => ({ value, label: value })),
+          ]}
+          onChange={(archive) => patch("audit", { archive })}
+        />
+        <Select
+          label="Family"
+          value={audit.family}
+          options={[
+            { value: ALL, label: "All families" },
+            ...FAMILIES.map((value) => ({ value, label: value })),
+          ]}
+          onChange={(family) => patch("audit", { family })}
+        />
+        <Select
+          label="Ocean"
+          value={audit.ocean}
+          options={[
+            { value: ALL, label: "All basins" },
+            ...samples.ocean.names.map((value) => ({ value, label: value })),
+          ]}
+          onChange={(ocean) => patch("audit", { ocean })}
+        />
       </div>
-    </Panel>
+    </Disclosure>
   );
 }
 
@@ -194,44 +213,50 @@ function Inspector({ index }: { index: number }) {
     ],
   ];
   return (
-    <Panel title="Sample inspector">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+    <Section
+      title="Sample"
+      aside={
+        <button
+          type="button"
+          onClick={() => useWorkbench.setState({ selectedSample: null })}
+          title="Close (Esc)"
+          className="rounded-md px-2 py-0.5 text-xs text-fg-dim transition-colors hover:bg-hover hover:text-fg"
+        >
+          Close
+        </button>
+      }
+    >
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-slate-400">{label}</dt>
-            <dd className="break-all text-slate-100 tabular-nums">{value}</dd>
+            <dt className="text-fg-mute">{label}</dt>
+            <dd className="text-right break-words text-fg tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
       {affected && (
-        <div className="mt-2">
-          <Note tone="warning">
+        <div className="mt-4">
+          <Callout tone="warning">
             {units === "archived"
-              ? "Showing the archived value, 10⁶ times lower than the source paper."
-              : "Showing the corrected value."}
-          </Note>
+              ? "Archived value, 10⁶ times lower than the source paper."
+              : "Corrected value, matching the source paper."}
+          </Callout>
         </div>
       )}
-      <button
-        type="button"
-        onClick={() => useWorkbench.setState({ selectedSample: null })}
-        className="mt-2 text-[11px] text-slate-400 hover:text-slate-100"
-      >
-        Close inspector (Esc)
-      </button>
-    </Panel>
+    </Section>
   );
 }
 
-export function AuditContext() {
+export function AuditRail() {
   const selected = useWorkbench((state) => state.selectedSample);
   return (
     <>
-      <Scorecard />
+      <UnitFix />
       {selected === null ? (
-        <Panel>
-          <p className="text-xs text-slate-400">Click any sample on the globe to inspect it.</p>
-        </Panel>
+        <>
+          <Focus />
+          <FiltersAndDisplay />
+        </>
       ) : (
         <Inspector index={selected} />
       )}
@@ -239,27 +264,17 @@ export function AuditContext() {
   );
 }
 
-export function AuditDock() {
+export function AuditStage() {
   const { colorBy, units } = useWorkbench((state) => state.audit);
-  const ring =
-    units === "archived"
-      ? [
-          {
-            label: "Unit fix rows, shown as archived",
-            color: ARCHIVE_COLORS["NOAA NCEI"],
-            ring: true,
-          },
-        ]
-      : [];
   return (
-    <div className="glass flex flex-wrap items-center gap-6 rounded-2xl px-4 py-3">
+    <LegendCard>
       {colorBy === "concentration" && (
         <Colorbar
           ramp={CONCENTRATION_RAMP}
           min={CONCENTRATION_DOMAIN.min}
           max={CONCENTRATION_DOMAIN.max}
           label="log10(c + 0.001), c in pieces/m³"
-          ticks={[-3, -1, 1, 3, 5].map((value) => ({ value, label: fixed(value, 0) }))}
+          ticks={[-3, 0, 3, 6].map((value) => ({ value, label: fixed(value, 0) }))}
         />
       )}
       {colorBy === "family" && (
@@ -272,7 +287,13 @@ export function AuditDock() {
           items={ARCHIVES.map((archive) => ({ label: archive, color: ARCHIVE_COLORS[archive] }))}
         />
       )}
-      {ring.length > 0 && <CategoryLegend items={ring} />}
-    </div>
+      {units === "archived" && (
+        <CategoryLegend
+          items={[
+            { label: "Unit fix rows, as archived", color: ARCHIVE_COLORS["NOAA NCEI"], ring: true },
+          ]}
+        />
+      )}
+    </LegendCard>
   );
 }

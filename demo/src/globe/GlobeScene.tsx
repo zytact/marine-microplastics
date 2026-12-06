@@ -6,6 +6,7 @@ import { DriftLayers } from "./DriftLayers.tsx";
 import { Earth } from "./Earth.tsx";
 import { ProbeMarker } from "./ProbeMarker.tsx";
 import { SamplePoints } from "./SamplePoints.tsx";
+import { LabelFrameSync } from "./SurfaceLabel.tsx";
 
 const START = vectorFromLatLon({ lat: HOME_VIEW.lat, lon: HOME_VIEW.lon - 60 }, 4.6).toArray();
 
@@ -22,6 +23,7 @@ export function GlobeScene() {
       {mode === "drift" ? <DriftLayers /> : <SamplePoints />}
       {mode === "probe" && <ProbeMarker />}
       <CameraRig />
+      <LabelFrameSync />
     </Canvas>
   );
 }

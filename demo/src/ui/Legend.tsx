@@ -1,4 +1,13 @@
+import type { ReactNode } from "react";
 import { cssColor, cssGradient, type Ramp, type Rgb } from "../color/ramps.ts";
+
+export function LegendCard({ children }: { children: ReactNode }) {
+  return (
+    <div className="shrink-0 space-y-3 rounded-lg border border-edge bg-surface/90 px-3.5 py-3 backdrop-blur-md">
+      {children}
+    </div>
+  );
+}
 
 export function Colorbar({
   ramp,
@@ -14,13 +23,10 @@ export function Colorbar({
   label: string;
 }) {
   return (
-    <div className="w-80 max-w-full">
-      <div className="mb-1.5 text-[11px] text-slate-300">{label}</div>
-      <div
-        className="h-2.5 rounded-full ring-1 ring-white/10"
-        style={{ background: cssGradient(ramp) }}
-      />
-      <div className="relative mt-1 h-4 text-[10px] text-slate-400 tabular-nums">
+    <div className="w-60">
+      <div className="mb-2 text-[11px] text-fg-dim">{label}</div>
+      <div className="h-1.5 rounded-full" style={{ background: cssGradient(ramp) }} />
+      <div className="relative mt-1.5 h-3.5 text-[10px] text-fg-mute tabular-nums">
         {ticks.map((tick) => (
           <span
             key={tick.value}
@@ -41,11 +47,11 @@ export function CategoryLegend({
   items: readonly { label: string; color: Rgb; ring?: boolean }[];
 }) {
   return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-300">
+    <ul className="flex max-w-md flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-fg-dim">
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-1.5">
           <span
-            className={`size-2.5 rounded-full ${item.ring ? "ring-2 ring-amber-100" : ""}`}
+            className={`size-2 rounded-full ${item.ring ? "ring-[1.5px] ring-fg" : ""}`}
             style={{ background: item.ring ? "transparent" : cssColor(item.color) }}
           />
           {item.label}

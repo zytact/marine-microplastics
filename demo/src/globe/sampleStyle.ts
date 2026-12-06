@@ -65,7 +65,7 @@ function auditStyle(samples: Samples, audit: SampleView["audit"], index: number)
       : audit.colorBy === "family"
         ? FAMILY_COLORS[familyOf(samples, index) ?? "bulk water"]
         : ARCHIVE_COLORS[archive];
-  return { color, size: ring ? 8 : archive === "NOAA NCEI" ? 4 : 5, ring };
+  return { color, size: ring ? 6 : archive === "NOAA NCEI" ? 2.8 : 3.6, ring };
 }
 
 function splitStyle(samples: Samples, split: SampleView["split"], index: number): PointStyle {
@@ -73,13 +73,13 @@ function splitStyle(samples: Samples, split: SampleView["split"], index: number)
   if (split.view === "external") {
     return isNcei
       ? { color: MUTED_COLOR, size: 2.5, ring: false }
-      : { color: ARCHIVE_COLORS[archiveOf(samples, index) ?? "AOMI v4.0"], size: 5.5, ring: false };
+      : { color: ARCHIVE_COLORS[archiveOf(samples, index) ?? "AOMI v4.0"], size: 4, ring: false };
   }
   if (!isNcei) return HIDDEN;
   const fold = (split.view === "random" ? samples.randomFold : samples.studyFold)[index];
   return fold === split.fold
-    ? { color: TEST_COLOR, size: 5, ring: false }
-    : { color: TRAIN_COLOR, size: 3.5, ring: false };
+    ? { color: TEST_COLOR, size: 4, ring: false }
+    : { color: TRAIN_COLOR, size: 2.6, ring: false };
 }
 
 function probeStyle(
@@ -89,7 +89,7 @@ function probeStyle(
 ): PointStyle {
   const sameFamilyNcei =
     archiveOf(samples, index) === "NOAA NCEI" && familyOf(samples, index) === family;
-  return sameFamilyNcei ? { color: FAMILY_COLORS[family], size: 3, ring: false } : HIDDEN;
+  return sameFamilyNcei ? { color: FAMILY_COLORS[family], size: 2.8, ring: false } : HIDDEN;
 }
 
 function styleFor(samples: Samples, view: SampleView, index: number): PointStyle {
@@ -101,7 +101,7 @@ function styleFor(samples: Samples, view: SampleView, index: number): PointStyle
         : view.mode === "probe"
           ? probeStyle(samples, view.probeFamily, index)
           : HIDDEN;
-  return index === view.selected && base.size > 0 ? { ...base, size: 12, ring: true } : base;
+  return index === view.selected && base.size > 0 ? { ...base, size: 10, ring: true } : base;
 }
 
 export function writeSampleStyle(

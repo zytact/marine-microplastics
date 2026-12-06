@@ -23,9 +23,9 @@ void main() {
   vec3 water = mix(uOceanShelf, uOceanDeep, shelf);
   vec3 base = mix(uLand, water, smoothstep(0.35, 0.6, ocean));
   vec3 light = normalize(vec3(-0.45, 0.55, 0.75));
-  float diffuse = 0.42 + 0.58 * max(dot(vNormal, light), 0.0);
-  float rim = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 2.6);
-  gl_FragColor = vec4(base * diffuse + uRim * rim * 0.35, 1.0);
+  float diffuse = 0.7 + 0.3 * max(dot(vNormal, light), 0.0);
+  float rim = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 3.2);
+  gl_FragColor = vec4(base * diffuse + uRim * rim * 0.1, 1.0);
 }
 `;
 
@@ -42,7 +42,7 @@ uniform vec3 uColor;
 varying vec3 vNormal;
 void main() {
   float intensity = pow(max(0.62 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 3.0);
-  gl_FragColor = vec4(uColor, 1.0) * intensity * 1.15;
+  gl_FragColor = vec4(uColor, 1.0) * intensity * 0.32;
 }
 `;
 
@@ -75,7 +75,7 @@ void main() {
   if (d > 0.5) discard;
   float edge = 1.0 - smoothstep(0.38, 0.5, d);
   float band = smoothstep(0.27, 0.33, d);
-  vec3 color = mix(vColor, vec3(1.0, 0.9, 0.62), vRing * band);
+  vec3 color = mix(vColor, vec3(0.98), vRing * band);
   gl_FragColor = vec4(color, edge * uOpacity);
 }
 `;

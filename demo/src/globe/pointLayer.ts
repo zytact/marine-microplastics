@@ -31,7 +31,7 @@ export class PointLayer {
     uOpacity: { value: 1 },
   };
 
-  constructor(count: number, radius: number, additive: boolean) {
+  constructor(count: number, radius: number, style: { additive: boolean; opacity: number }) {
     const buffer = (name: AttributeName) => new Float32Array(count * ITEM_SIZES[name]);
     this.arrays = {
       position: buffer("position"),
@@ -53,13 +53,14 @@ export class PointLayer {
       this.geometry.setAttribute(name, value);
     }
     this.uniforms.uRadius.value = radius;
+    this.uniforms.uOpacity.value = style.opacity;
     this.material = new ShaderMaterial({
       uniforms: { ...this.uniforms },
       vertexShader: POINT_VERTEX,
       fragmentShader: POINT_FRAGMENT,
       transparent: true,
       depthWrite: false,
-      blending: additive ? AdditiveBlending : NormalBlending,
+      blending: style.additive ? AdditiveBlending : NormalBlending,
     });
   }
 

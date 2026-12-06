@@ -3,10 +3,10 @@ import type { Archive, Family } from "../data/schema.ts";
 import type { LatLon } from "../geo.ts";
 
 export const MODES = [
-  { id: "drift", label: "Drift simulation", shortcut: "1" },
-  { id: "audit", label: "Sample audit", shortcut: "2" },
-  { id: "splits", label: "Split leakage", shortcut: "3" },
-  { id: "probe", label: "Uncertainty probe", shortcut: "4" },
+  { id: "drift", label: "Drift", shortcut: "1" },
+  { id: "audit", label: "Unit audit", shortcut: "2" },
+  { id: "splits", label: "Splits", shortcut: "3" },
+  { id: "probe", label: "Uncertainty", shortcut: "4" },
 ] as const;
 export type Mode = (typeof MODES)[number]["id"];
 
@@ -58,6 +58,7 @@ export interface WorkbenchState {
   split: { view: SplitView; fold: number };
   probe: ProbeSettings;
   selectedSample: number | null;
+  hoveredSample: number | null;
 }
 
 export const useWorkbench = create<WorkbenchState>()(() => ({
@@ -91,6 +92,7 @@ export const useWorkbench = create<WorkbenchState>()(() => ({
     month: 7,
   },
   selectedSample: null,
+  hoveredSample: null,
 }));
 
 type Section = "drift" | "audit" | "split" | "probe";
@@ -100,7 +102,7 @@ export function patch<K extends Section>(section: K, changes: Partial<WorkbenchS
 }
 
 export function setMode(mode: Mode): void {
-  useWorkbench.setState({ mode, selectedSample: null });
+  useWorkbench.setState({ mode, selectedSample: null, hoveredSample: null });
 }
 
 export function flyTo(flight: Flight): void {

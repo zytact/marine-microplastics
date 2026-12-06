@@ -8,12 +8,11 @@ import { cellAt, cellCenter, GRID_COLS, gridToLatLon, type DriftGrid } from "../
 import { patch, useWorkbench } from "../state/store.ts";
 import { RADIUS, writeLatLon } from "./coords.ts";
 import { PointLayer } from "./pointLayer.ts";
-import { flyToGyre, GYRES } from "./gyres.ts";
-import { SurfaceLabel } from "./SurfaceLabel.tsx";
 import { accumulationTexture } from "./textures.ts";
 
 const STEPS_PER_SECOND = 6;
-const PARTICLE_SIZE = 5;
+const PARTICLE_SIZE = 2.4;
+const PARTICLE_OPACITY = 0.55;
 const ARROW_SPACING = 4;
 const ARROW_DEGREES_PER_MPS = 7;
 const ARROW_MIN_SPEED = 0.03;
@@ -51,7 +50,6 @@ export function DriftLayers() {
       {layers.accumulation && <AccumulationOverlay />}
       {layers.currents && <CurrentArrows />}
       {layers.particles && <Particles progress={progress} />}
-      {layers.gyres && <GyrePins />}
     </group>
   );
 }
@@ -61,7 +59,10 @@ function Particles({ progress }: { progress: RefObject<number> }) {
   const simulation = useSimulation();
   const count = simulation.particles.x.length;
   const layer = useMemo(() => {
-    const created = new PointLayer(count, RADIUS.particles, true);
+    const created = new PointLayer(count, RADIUS.particles, {
+      additive: true,
+      opacity: PARTICLE_OPACITY,
+    });
     created.arrays.aSize.fill(PARTICLE_SIZE);
     created.upload("aSize");
     return created;
@@ -157,31 +158,7 @@ function CurrentArrows() {
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <lineSegments geometry={geometry}>
-      <lineBasicMaterial vertexColors transparent opacity={0.9} depthWrite={false} />
+      <lineBasicMaterial vertexColors transparent opacity={0.7} depthWrite={false} />
     </lineSegments>
-  );
-}
-
-function GyrePins() {
-  return (
-    <group>
-      {GYRES.map((gyre) => (
-        <SurfaceLabel key={gyre.name} at={gyre}>
-          <button
-            type="button"
-            onClick={() => flyToGyre(gyre)}
-            className="group flex -translate-x-1.5 -translate-y-1.5 items-center gap-2 whitespace-nowrap"
-          >
-            <span className="relative flex size-3">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-300/60" />
-              <span className="relative inline-flex size-3 rounded-full border border-amber-100 bg-amber-400" />
-            </span>
-            <span className="rounded-md bg-slate-950/70 px-2 py-0.5 text-[11px] font-medium text-amber-100 ring-1 ring-amber-300/30 backdrop-blur group-hover:bg-amber-400/20">
-              {gyre.name} gyre
-            </span>
-          </button>
-        </SurfaceLabel>
-      ))}
-    </group>
   );
 }

@@ -2,32 +2,32 @@ import { Component, Suspense, use, type ComponentType, type ReactNode } from "re
 import { loadDataset, type Dataset } from "./data/load.ts";
 import { RuntimeProvider } from "./data/RuntimeProvider.tsx";
 import { GlobeScene } from "./globe/GlobeScene.tsx";
-import { AuditContext, AuditControls, AuditDock } from "./modes/audit.tsx";
-import { DriftContext, DriftControls, DriftDock } from "./modes/drift.tsx";
-import { ProbeContext, ProbeControls, ProbeDock } from "./modes/probe.tsx";
-import { SplitsContext, SplitsControls, SplitsDock } from "./modes/splits.tsx";
+import { GlobeLabels } from "./globe/GlobeLabels.tsx";
+import { AuditRail, AuditStage } from "./modes/audit.tsx";
+import { DriftRail, DriftStage } from "./modes/drift.tsx";
+import { ProbeRail, ProbeStage } from "./modes/probe.tsx";
+import { SplitsRail, SplitsStage } from "./modes/splits.tsx";
 import { useWorkbench, type Mode } from "./state/store.ts";
 import { TopBar } from "./ui/TopBar.tsx";
 import { useShortcuts } from "./ui/useShortcuts.ts";
 
 interface ModeView {
-  Controls: ComponentType;
-  Context: ComponentType;
-  Dock: ComponentType;
+  Rail: ComponentType;
+  Stage: ComponentType;
 }
 
 const VIEWS: Record<Mode, ModeView> = {
-  drift: { Controls: DriftControls, Context: DriftContext, Dock: DriftDock },
-  audit: { Controls: AuditControls, Context: AuditContext, Dock: AuditDock },
-  splits: { Controls: SplitsControls, Context: SplitsContext, Dock: SplitsDock },
-  probe: { Controls: ProbeControls, Context: ProbeContext, Dock: ProbeDock },
+  drift: { Rail: DriftRail, Stage: DriftStage },
+  audit: { Rail: AuditRail, Stage: AuditStage },
+  splits: { Rail: SplitsRail, Stage: SplitsStage },
+  probe: { Rail: ProbeRail, Stage: ProbeStage },
 };
 
 const datasetRequest = loadDataset();
 
 function Screen({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-dvh items-center justify-center p-8 text-center text-sm text-slate-300">
+    <div className="flex h-dvh items-center justify-center p-8 text-center text-sm text-fg-dim">
       {children}
     </div>
   );
@@ -58,27 +58,25 @@ function Workbench({ request }: { request: Promise<Dataset> }) {
   const dataset = use(request);
   const mode = useWorkbench((state) => state.mode);
   const presentation = useWorkbench((state) => state.presentation);
-  const { Controls, Context, Dock } = VIEWS[mode];
+  const { Rail, Stage } = VIEWS[mode];
   return (
     <RuntimeProvider dataset={dataset}>
       <ShortcutListener />
-      <main className="relative h-dvh w-screen overflow-hidden">
-        <GlobeScene />
-        <div className="pointer-events-none absolute inset-x-3 top-3 z-10 [&>*]:pointer-events-auto">
-          <TopBar />
-        </div>
-        {!presentation && (
-          <>
-            <aside className="scrollbar-thin pointer-events-auto absolute top-[76px] bottom-3 left-3 z-10 w-[320px] space-y-3 overflow-y-auto pb-28">
-              <Controls />
+      <main className="flex h-dvh w-screen flex-col overflow-hidden bg-canvas">
+        <TopBar />
+        <div className="flex min-h-0 flex-1">
+          <div className="relative min-w-0 flex-1 overflow-hidden">
+            <GlobeScene />
+            <GlobeLabels />
+            <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex items-end gap-4 [&>*]:pointer-events-auto">
+              <Stage />
+            </div>
+          </div>
+          {!presentation && (
+            <aside className="scrollbar-thin w-[340px] shrink-0 divide-y divide-edge overflow-y-auto border-l border-edge bg-surface/92">
+              <Rail />
             </aside>
-            <aside className="scrollbar-thin pointer-events-auto absolute top-[76px] right-3 bottom-3 z-10 w-[350px] space-y-3 overflow-y-auto pb-3">
-              <Context />
-            </aside>
-          </>
-        )}
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center px-3 [&>*]:pointer-events-auto">
-          <Dock />
+          )}
         </div>
       </main>
     </RuntimeProvider>

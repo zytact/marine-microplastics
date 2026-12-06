@@ -14,40 +14,40 @@ export function hex(value: string): Rgb {
 const ramp = (...colors: string[]): Ramp => ({ stops: colors.map(hex) });
 
 export const CONCENTRATION_RAMP = ramp(
-  "#1d1147",
-  "#2c3f8f",
-  "#1f78a8",
-  "#22a884",
-  "#7ad151",
-  "#fde725",
+  "#3f4b63",
+  "#2f6fd6",
+  "#3291ff",
+  "#b7d7ff",
+  "#f5a623",
+  "#ff4d4d",
 );
 export const FLOW_SPEED_MAX = 0.5;
-export const FLOW_RAMP = ramp("#0f766e", "#14b8a6", "#5eead4", "#fde68a", "#fbbf24", "#f59e0b");
+export const FLOW_RAMP = ramp("#64748b", "#e4e4e7", "#3291ff", "#f5a623");
 export const ACCUMULATION_RAMP = ramp(
-  "#0b2545",
-  "#3b2f7a",
-  "#8c2981",
-  "#de4968",
-  "#fe9f6d",
-  "#fcfdbf",
+  "#0a1a33",
+  "#0f3b73",
+  "#1f6fd1",
+  "#3291ff",
+  "#9ccbff",
+  "#f4f8ff",
 );
 
 export const FAMILY_COLORS: Record<Family, Rgb> = {
-  "surface net": hex("#38bdf8"),
-  pump: hex("#f472b6"),
-  "bulk water": hex("#fbbf24"),
+  "surface net": hex("#3291ff"),
+  pump: hex("#e4e4e7"),
+  "bulk water": hex("#f5a623"),
 };
 
 export const ARCHIVE_COLORS: Record<Archive, Rgb> = {
-  "NOAA NCEI": hex("#7dd3fc"),
-  "AOMI v4.0": hex("#fb923c"),
-  PANGAEA: hex("#a78bfa"),
-  "Zhao et al. 2025": hex("#f43f5e"),
+  "NOAA NCEI": hex("#a1a1aa"),
+  "AOMI v4.0": hex("#3291ff"),
+  PANGAEA: hex("#f5a623"),
+  "Zhao et al. 2025": hex("#ff4d4d"),
 };
 
-export const TRAIN_COLOR = hex("#3b82f6");
-export const TEST_COLOR = hex("#f59e0b");
-export const MUTED_COLOR = hex("#475569");
+export const TRAIN_COLOR = hex("#3291ff");
+export const TEST_COLOR = hex("#f5a623");
+export const MUTED_COLOR = hex("#3f3f46");
 
 export function sampleRamp({ stops }: Ramp, t: number): Rgb {
   const scaled = Math.min(Math.max(t, 0), 1) * (stops.length - 1);

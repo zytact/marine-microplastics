@@ -9,190 +9,202 @@ import {
 import { flyToGyre, GYRES } from "../globe/gyres.ts";
 import { DRIFT, elapsedYears } from "../sim/drift.ts";
 import { DRIFT_SPEEDS, patch, toggleLayer, useWorkbench, type DriftLayer } from "../state/store.ts";
-import { Note, Panel, Segmented, Stat, Toggle } from "../ui/controls.tsx";
-import { count, fixed, percent, signed } from "../ui/format.ts";
-import { Colorbar } from "../ui/Legend.tsx";
+import {
+  Caption,
+  ListButton,
+  Metric,
+  MetricGrid,
+  MetricRow,
+  RangeInput,
+  Section,
+  Toggle,
+} from "../ui/controls.tsx";
+import { count, fixed, formatLatLon, percent, signed } from "../ui/format.ts";
+import { Colorbar, LegendCard } from "../ui/Legend.tsx";
 
 const LAYERS: readonly { id: DriftLayer; label: string }[] = [
-  { id: "particles", label: "Animated particles" },
-  { id: "accumulation", label: "Five-year accumulation field (lag_acc)" },
-  { id: "currents", label: "Surface current vectors" },
-  { id: "gyres", label: "Subtropical gyre pins" },
+  { id: "particles", label: "Particles" },
+  { id: "accumulation", label: "Accumulation (lag_acc)" },
+  { id: "currents", label: "Currents" },
+  { id: "gyres", label: "Gyre pins" },
 ];
 
-export function DriftControls() {
+export function DriftRail() {
+  const { grid, benchmarks } = useDataset();
+  const { drift } = benchmarks;
+  const simulation = useSimulation();
+  const { step, concentratedShare, layers } = useWorkbench((state) => state.drift);
+  return (
+    <>
+      <Section>
+        <MetricGrid>
+          <MetricRow>
+            <Metric
+              size="lg"
+              label="Year"
+              value={fixed(elapsedYears(step), 2)}
+              hint={`Step ${step} / ${DRIFT.steps}`}
+            />
+            <Metric
+              size="lg"
+              label="In top 10% cells"
+              value={percent(concentratedShare)}
+              hint="10% at an even start"
+            />
+          </MetricRow>
+        </MetricGrid>
+        <div className="mt-4">
+          <Caption>
+            {count(simulation.particles.x.length)} particles over {count(grid.oceanCells.length)}{" "}
+            ocean cells ride the 1° NOAA drifter climatology, {DRIFT.daysPerStep} days per step.
+          </Caption>
+        </div>
+      </Section>
+      <Section title="Layers">
+        {LAYERS.map((layer) => (
+          <Toggle key={layer.id} checked={layers[layer.id]} onChange={() => toggleLayer(layer.id)}>
+            {layer.label}
+          </Toggle>
+        ))}
+      </Section>
+      <Section title="Fly to a gyre">
+        {GYRES.map((gyre) => (
+          <ListButton key={gyre.name} onClick={() => flyToGyre(gyre)} aside={formatLatLon(gyre, 0)}>
+            {gyre.name}
+          </ListButton>
+        ))}
+      </Section>
+      <Section title="What drift explains">
+        <dl className="space-y-2 text-[13px]">
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-fg-dim">Global R² gain</dt>
+            <dd className="font-medium text-blue tabular-nums">
+              {signed(drift.physicsR2 - drift.constrainedR2)}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-fg-dim">
+              Median Spearman ρ, {drift.surfaceNetStudies} surface-net studies
+            </dt>
+            <dd className="font-medium text-blue tabular-nums">
+              {signed(drift.lagAccMedianSpearman)}
+            </dd>
+          </div>
+        </dl>
+        <div className="mt-3">
+          <Caption>
+            Transport ranks samples within a survey. It cannot close gaps between surveys.
+          </Caption>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function DriftLegend() {
   const { grid } = useDataset();
-  const simulation = useSimulation();
   const layers = useWorkbench((state) => state.drift.layers);
+  if (!layers.particles && !layers.accumulation) return null;
   return (
-    <>
-      <Panel title="Five-year Lagrangian drift">
-        <p className="text-xs leading-relaxed text-slate-300">
-          {count(simulation.particles.x.length)} particles start spread evenly over{" "}
-          {count(grid.oceanCells.length)} ocean cells and ride the 1° NOAA drifter current
-          climatology. Each step covers {DRIFT.daysPerStep} days and adds {DRIFT.diffusionCells}° of
-          random diffusion. A particle that would cross onto land stays where it was.
-        </p>
-      </Panel>
-      <Panel title="Layers">
-        <div className="-mx-2 space-y-0.5">
-          {LAYERS.map((layer) => (
-            <Toggle
-              key={layer.id}
-              checked={layers[layer.id]}
-              onChange={() => toggleLayer(layer.id)}
-            >
-              {layer.label}
-            </Toggle>
-          ))}
-        </div>
-      </Panel>
-      <Panel title="Fly to a gyre">
-        <div className="grid grid-cols-2 gap-1.5">
-          {GYRES.map((gyre) => (
-            <button
-              key={gyre.name}
-              type="button"
-              onClick={() => flyToGyre(gyre)}
-              className="rounded-lg bg-slate-900/60 px-2.5 py-1.5 text-left text-xs text-slate-200 ring-1 ring-white/5 hover:bg-amber-400/10 hover:ring-amber-300/30"
-            >
-              {gyre.name}
-            </button>
-          ))}
-        </div>
-      </Panel>
-    </>
+    <LegendCard>
+      {layers.particles && (
+        <Colorbar
+          ramp={FLOW_RAMP}
+          min={0}
+          max={FLOW_SPEED_MAX}
+          label="Current speed, m/s"
+          ticks={[0, 0.25, 0.5].map((value) => ({
+            value,
+            label: value === FLOW_SPEED_MAX ? "0.5+" : fixed(value, 2),
+          }))}
+        />
+      )}
+      {layers.accumulation && (
+        <Colorbar
+          ramp={ACCUMULATION_RAMP}
+          min={0}
+          max={grid.maxLagAcc}
+          label="lag_acc after 5 years"
+          ticks={[0, 1, 2, 3, 4]
+            .filter((value) => value <= grid.maxLagAcc)
+            .map((value) => ({ value, label: String(value) }))}
+        />
+      )}
+    </LegendCard>
   );
 }
 
-export function DriftContext() {
-  const { drift } = useDataset().benchmarks;
-  const simulation = useSimulation();
-  const step = useWorkbench((state) => state.drift.step);
-  const share = useWorkbench((state) => state.drift.concentratedShare);
-  return (
-    <>
-      <Panel title="Live telemetry">
-        <div className="grid grid-cols-2 gap-2">
-          <Stat label="Active particles" value={count(simulation.particles.x.length)} />
-          <Stat
-            label="Simulation year"
-            value={fixed(elapsedYears(step), 2)}
-            hint={`Step ${step} of ${DRIFT.steps}`}
-          />
-          <Stat
-            label="In top 10% accumulation cells"
-            value={percent(share)}
-            tone="accent"
-            hint="About 10% at an even release"
-          />
-          <Stat label="Elapsed days" value={count(step * DRIFT.daysPerStep)} />
-        </div>
-      </Panel>
-      <Panel title="What drift explains">
-        <div className="space-y-2">
-          <Note>
-            Adding this drift field to the constrained protocol model moves study-grouped R² by{" "}
-            <b className="text-teal-300">{signed(drift.physicsR2 - drift.constrainedR2)}</b> (
-            {fixed(drift.constrainedR2)} to {fixed(drift.physicsR2)}).
-          </Note>
-          <Note>
-            Across {drift.surfaceNetStudies} surface-net studies, lag_acc ranks samples with a
-            median Spearman ρ of{" "}
-            <b className="text-teal-300">{signed(drift.lagAccMedianSpearman)}</b>. Transport tracks
-            gradients within a survey. It cannot close the protocol gaps between surveys.
-          </Note>
-        </div>
-      </Panel>
-    </>
-  );
-}
-
-export function DriftDock() {
+function Playback() {
   const seek = useDriftSeek();
   const reseed = useDriftReseed();
   const togglePlay = useDriftTogglePlay();
-  const { step, playing, speed, layers } = useWorkbench((state) => state.drift);
-  const { grid } = useDataset();
+  const { step, playing, speed } = useWorkbench((state) => state.drift);
   const finished = step >= DRIFT.steps;
+  const quiet =
+    "h-8 rounded-full px-3 text-[13px] text-fg-dim transition-colors hover:bg-hover hover:text-fg";
   return (
-    <div className="glass flex w-[min(880px,calc(100vw-2rem))] flex-col gap-3 rounded-2xl px-4 py-3">
-      <div className="flex items-center gap-3">
+    <div className="mx-auto flex w-full max-w-[600px] min-w-0 items-center gap-3 rounded-full border border-edge bg-surface/95 p-1.5 backdrop-blur-md">
+      <button
+        type="button"
+        onClick={togglePlay}
+        title="Play or pause (Space)"
+        className="h-8 w-[74px] shrink-0 rounded-full bg-fg text-[13px] font-medium text-canvas transition-colors hover:bg-[#d4d4d8]"
+      >
+        {playing ? "Pause" : finished ? "Replay" : "Play"}
+      </button>
+      <div className="min-w-24 flex-1">
+        <RangeInput
+          label="Simulation step"
+          value={step}
+          min={0}
+          max={DRIFT.steps}
+          step={1}
+          onChange={seek}
+        />
+      </div>
+      <span className="w-[66px] shrink-0 text-[13px] text-fg tabular-nums">
+        Year {fixed(elapsedYears(step), 1)}
+      </span>
+      <div role="radiogroup" aria-label="Playback speed" className="flex shrink-0">
+        {DRIFT_SPEEDS.map((value) => (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={value === speed}
+            onClick={() => patch("drift", { speed: value })}
+            className={`h-8 w-9 rounded-full text-[13px] tabular-nums transition-colors ${
+              value === speed ? "bg-active text-fg" : "text-fg-mute hover:text-fg"
+            }`}
+          >
+            {value}x
+          </button>
+        ))}
+      </div>
+      <div className="flex shrink-0">
         <button
           type="button"
-          onClick={togglePlay}
-          className="flex h-9 w-20 items-center justify-center rounded-lg bg-teal-400/20 text-sm font-semibold text-teal-100 ring-1 ring-teal-300/40 hover:bg-teal-400/30"
-        >
-          {playing ? "Pause" : finished ? "Replay" : "Play"}
-        </button>
-        <button
-          type="button"
+          className={quiet}
           onClick={() => {
             patch("drift", { playing: false });
             seek(0);
           }}
-          className="h-9 rounded-lg px-3 text-xs text-slate-300 ring-1 ring-white/10 hover:bg-white/5"
         >
           Reset
         </button>
-        <button
-          type="button"
-          onClick={reseed}
-          className="h-9 rounded-lg px-3 text-xs text-slate-300 ring-1 ring-white/10 hover:bg-white/5"
-        >
+        <button type="button" className={quiet} onClick={reseed}>
           Re-seed
         </button>
-        <div className="w-36">
-          <Segmented
-            label="Playback speed"
-            options={DRIFT_SPEEDS.map((value) => ({ value, label: `${value}x` }))}
-            value={speed}
-            onChange={(value) => patch("drift", { speed: value })}
-          />
-        </div>
-        <input
-          type="range"
-          aria-label="Simulation step"
-          min={0}
-          max={DRIFT.steps}
-          value={step}
-          onChange={(event) => seek(Number(event.target.value))}
-          className="flex-1"
-        />
-        <div className="w-44 text-right text-xs text-slate-300 tabular-nums">
-          <div className="text-sm font-semibold text-slate-50">
-            Year {fixed(elapsedYears(step), 1)}
-          </div>
-          <div>
-            Step {step} / {DRIFT.steps}, day {count(step * DRIFT.daysPerStep)}
-          </div>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-6">
-        {layers.particles && (
-          <Colorbar
-            ramp={FLOW_RAMP}
-            min={0}
-            max={FLOW_SPEED_MAX}
-            label="Particle color, local current speed (m/s)"
-            ticks={[0, 0.1, 0.2, 0.3, 0.4, 0.5].map((value) => ({
-              value,
-              label: value === FLOW_SPEED_MAX ? "0.5+" : fixed(value, 1),
-            }))}
-          />
-        )}
-        {layers.accumulation && (
-          <Colorbar
-            ramp={ACCUMULATION_RAMP}
-            min={0}
-            max={grid.maxLagAcc}
-            label="lag_acc, log(1 + smoothed particle count after 5 years)"
-            ticks={[0, 1, 2, 3, 4]
-              .filter((value) => value <= grid.maxLagAcc)
-              .map((value) => ({ value, label: String(value) }))}
-          />
-        )}
       </div>
     </div>
+  );
+}
+
+export function DriftStage() {
+  return (
+    <>
+      <DriftLegend />
+      <Playback />
+    </>
   );
 }
