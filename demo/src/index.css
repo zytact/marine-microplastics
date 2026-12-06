@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --color-abyss: #020713;
+  --color-tide: #5eead4;
+  --color-glow: #fbbf24;
+}
+
+@utility glass {
+  background: linear-gradient(160deg, rgb(10 24 44 / 0.78), rgb(4 12 26 / 0.7));
+  border: 1px solid rgb(148 197 255 / 0.12);
+  box-shadow:
+    0 18px 50px -20px rgb(0 0 0 / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.04);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 40%, #0b1f3a 0%, #04101f 45%, var(--color-abyss) 100%);
+  color: #e2e8f0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+input[type="range"] {
+  accent-color: var(--color-tide);
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.25) transparent;
+}
