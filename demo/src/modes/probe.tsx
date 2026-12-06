@@ -17,7 +17,7 @@ const NORTH_PACIFIC = GYRES[0];
 const PRESETS = [
   { name: "North Pacific gyre", lat: NORTH_PACIFIC.lat, lon: NORTH_PACIFIC.lon },
   { name: "North Atlantic", lat: 42, lon: -35 },
-  { name: "Coastal shelf, North Sea", lat: 54.5, lon: 4 },
+  { name: "Coastal shelf, North Sea", lat: 56.5, lon: 3.5 },
   { name: "Southern Ocean", lat: -58, lon: 20 },
 ] as const;
 

@@ -203,7 +203,7 @@ function ExternalScores() {
           <div className="mt-2">
             <Note>
               {meshBeatsAllDepths
-                ? "Models that see mesh size beat family constants and location and time at every assumed depth"
+                ? `Models that see mesh size (MAE ${maeRange(pumpRun.scores, MESH_AWARE_KEYS)}) beat family constants (${maeRange(pumpRun.scores, REFERENCE_KEYS)}) and location and time (${fixed(pumpRun.scores.find((s) => s.key === "locationTime")?.mae ?? Number.NaN, 2)}) at every assumed depth`
                 : "Mesh-aware models do not beat family constants at every assumed depth"}
               {currentPumpWinner
                 ? `, with ${currentPumpWinner.label} leading at ${pumpRun.pumpDepthM} m (MAE ${fixed(currentPumpWinner.mae)}).`

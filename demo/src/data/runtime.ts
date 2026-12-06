@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext } from "react";
-import { concentratedShare, type DriftSimulation } from "../sim/drift.ts";
-import { patch } from "../state/store.ts";
+import { concentratedShare, DRIFT, type DriftSimulation } from "../sim/drift.ts";
+import { patch, useWorkbench } from "../state/store.ts";
 import type { Dataset } from "./load.ts";
 
 export interface Runtime {
@@ -50,4 +50,17 @@ export function useDriftReseed(): () => void {
       concentratedShare: concentratedShare(dataset.grid, simulation.particles),
     });
   }, [dataset, simulation]);
+}
+
+export function useDriftTogglePlay(): () => void {
+  const seek = useDriftSeek();
+  return useCallback(() => {
+    const { step, playing } = useWorkbench.getState().drift;
+    if (step >= DRIFT.steps) {
+      seek(0);
+      patch("drift", { playing: true });
+      return;
+    }
+    patch("drift", { playing: !playing });
+  }, [seek]);
 }

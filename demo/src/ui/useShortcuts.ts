@@ -1,9 +1,12 @@
 import { useEffect } from "react";
-import { flyTo, HOME_VIEW, MODES, patch, setMode, useWorkbench } from "../state/store.ts";
+import { useDriftTogglePlay } from "../data/runtime.ts";
+import { flyTo, HOME_VIEW, MODES, setMode, useWorkbench } from "../state/store.ts";
 
 function isTextEntry(target: EventTarget | null): boolean {
+  if (target instanceof HTMLInputElement) {
+    return target.type !== "range";
+  }
   return (
-    target instanceof HTMLInputElement ||
     target instanceof HTMLSelectElement ||
     target instanceof HTMLTextAreaElement ||
     (target instanceof HTMLElement && target.isContentEditable)
@@ -11,6 +14,7 @@ function isTextEntry(target: EventTarget | null): boolean {
 }
 
 export function useShortcuts(): void {
+  const togglePlay = useDriftTogglePlay();
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey || isTextEntry(event.target)) return;
@@ -37,10 +41,10 @@ export function useShortcuts(): void {
           if (state.mode !== "drift") return;
           event.preventDefault();
           if (event.target instanceof HTMLButtonElement) event.target.blur();
-          patch("drift", { playing: !state.drift.playing });
+          togglePlay();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [togglePlay]);
 }

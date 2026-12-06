@@ -34,7 +34,7 @@ function Screen({ children }: { children: ReactNode }) {
 }
 
 class LoadErrorBoundary extends Component<{ children: ReactNode }, { message: string | null }> {
-  state = { message: null };
+  state: { message: string | null } = { message: null };
 
   static getDerivedStateFromError(error: unknown) {
     return { message: error instanceof Error ? error.message : String(error) };
@@ -49,14 +49,19 @@ class LoadErrorBoundary extends Component<{ children: ReactNode }, { message: st
   }
 }
 
+function ShortcutListener() {
+  useShortcuts();
+  return null;
+}
+
 function Workbench({ request }: { request: Promise<Dataset> }) {
   const dataset = use(request);
   const mode = useWorkbench((state) => state.mode);
   const presentation = useWorkbench((state) => state.presentation);
   const { Controls, Context, Dock } = VIEWS[mode];
-  useShortcuts();
   return (
     <RuntimeProvider dataset={dataset}>
+      <ShortcutListener />
       <main className="relative h-dvh w-screen overflow-hidden">
         <GlobeScene />
         <div className="pointer-events-none absolute inset-x-3 top-3 z-10 [&>*]:pointer-events-auto">

@@ -37,8 +37,8 @@ export function DriftLayers() {
       patch("drift", { playing: false });
       return;
     }
-    const advanced =
-      (progress.current >= 1 ? 0 : progress.current) + delta * STEPS_PER_SECOND * speed;
+    const base = progress.current >= 1 ? 1 : progress.current;
+    const advanced = base + delta * STEPS_PER_SECOND * speed;
     const whole = Math.floor(advanced);
     progress.current = advanced - whole;
     if (whole > 0) {

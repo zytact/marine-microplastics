@@ -1,5 +1,11 @@
 import { ACCUMULATION_RAMP, FLOW_RAMP, FLOW_SPEED_MAX } from "../color/ramps.ts";
-import { useDataset, useDriftReseed, useDriftSeek, useSimulation } from "../data/runtime.ts";
+import {
+  useDataset,
+  useDriftReseed,
+  useDriftSeek,
+  useDriftTogglePlay,
+  useSimulation,
+} from "../data/runtime.ts";
 import { flyToGyre, GYRES } from "../globe/gyres.ts";
 import { DRIFT, elapsedYears } from "../sim/drift.ts";
 import { DRIFT_SPEEDS, patch, toggleLayer, useWorkbench, type DriftLayer } from "../state/store.ts";
@@ -105,6 +111,7 @@ export function DriftContext() {
 export function DriftDock() {
   const seek = useDriftSeek();
   const reseed = useDriftReseed();
+  const togglePlay = useDriftTogglePlay();
   const { step, playing, speed, layers } = useWorkbench((state) => state.drift);
   const { grid } = useDataset();
   const finished = step >= DRIFT.steps;
@@ -113,10 +120,7 @@ export function DriftDock() {
       <div className="flex items-center gap-3">
         <button
           type="button"
-          onClick={() => {
-            if (finished) seek(0);
-            patch("drift", { playing: !playing || finished });
-          }}
+          onClick={togglePlay}
           className="flex h-9 w-20 items-center justify-center rounded-lg bg-teal-400/20 text-sm font-semibold text-teal-100 ring-1 ring-teal-300/40 hover:bg-teal-400/30"
         >
           {playing ? "Pause" : finished ? "Replay" : "Play"}

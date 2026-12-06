@@ -45,4 +45,4 @@ pnpm build
 
 The drift step matches `core.lagrangian_accumulation_field()`: 5-day steps, 0.15° Gaussian diffusion, longitude wrap, latitude clamp, and particles that would enter land keep their previous position. The browser uses its own seeded random generator, so particle paths differ from the Python run. The accumulation overlay is the exact field the models use.
 
-The uncertainty probe reads `lag_acc` from the nearest ocean cell, as `core.with_features()` does. The ensemble band uses the median audited ensemble half-width from `artifacts/audit_intervals.csv`, not a live ensemble. The wide-interval flag compares against the 75th percentile of CQR widths over the NCEI training rows.
+The uncertainty probe reads `lag_acc` from the nearest ocean cell, as `core.with_features()` does. The ensemble band uses the median audited ensemble half-width from `artifacts/audit_intervals.csv`, not a live ensemble. The wide-interval flag compares against the 75th percentile of out-of-fold study-grouped CQR widths over NCEI.
