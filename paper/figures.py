@@ -24,6 +24,8 @@ MODEL_STYLE = {
 
 plt.rcParams.update({
     "font.family": "serif",
+    "font.serif": ["STIXGeneral"],
+    "mathtext.fontset": "stix",
     "font.size": 8,
     "axes.titlesize": 8,
     "axes.labelsize": 8,

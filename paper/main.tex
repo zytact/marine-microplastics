@@ -2,7 +2,7 @@
 
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext,newtxmath}
-\usepackage[a4paper,left=1.25in,right=1in,top=1in,bottom=1in,headheight=15pt]{geometry}
+\usepackage[a4paper,left=1.25in,right=3cm,top=3cm,bottom=3cm,headheight=15pt]{geometry}
 \usepackage{setspace}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -13,6 +13,9 @@
 \usepackage[labelsep=colon,font=normalsize,skip=6pt]{caption}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 
 \makeatletter
 \def\bstctlcite{\@ifnextchar[{\@bstctlcite}{\@bstctlcite[@auxout]}}
@@ -22,6 +25,20 @@
 \graphicspath{{figures/}{logos/}}
 
 \newcommand{\Rsq}{$R^2$}
+
+\definecolor{inp}{HTML}{E8EEF8}
+\definecolor{mdl}{HTML}{E6F4EA}
+\definecolor{rule}{HTML}{FDF0E1}
+\definecolor{outc}{HTML}{F1F1F1}
+\tikzset{
+  >=Stealth,
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, inner sep=5pt, text width=#1},
+  inbox/.style={box=#1, fill=inp},
+  mbox/.style={box=#1, fill=mdl},
+  rbox/.style={box=#1, fill=rule},
+  obox/.style={box=#1, fill=outc},
+  flow/.style={->, thick, gray!70!black},
+}
 \newcommand{\reporttitle}{What Transfers Across Studies? An Internal and External Audit of Machine Learning for Marine Microplastic Concentrations}
 \newcommand{\shorttitle}{What Transfers Across Studies?}
 
@@ -58,10 +75,11 @@
 
 \newcommand{\departmentheader}{%
   \begin{center}
-    \includegraphics[width=1.15in]{gauhati-university-mono.png}\par\vspace{10pt}
-    {\fontsize{14}{17}\selectfont\textbf{GAUHATI UNIVERSITY}}\par
-    {\fontsize{14}{17}\selectfont\textbf{DEPARTMENT OF INFORMATION TECHNOLOGY}}\par
-    {\fontsize{13}{16}\selectfont Gopinath Bordoloi Nagar, Jalukbari Guwahati-781014}
+    \includegraphics[width=1.15in]{gauhati-university-mono.png}\par\vspace{6pt}
+    {\fontsize{16}{19}\selectfont GAUHATI UNIVERSITY}\par
+    {\fontsize{16}{19}\selectfont\textbf{DEPARTMENT OF INFORMATION TECHNOLOGY}}\par
+    {\fontsize{9}{11}\selectfont\textbf{Gopinath Bordoloi Nagar, Jalukbari Guwahati-781014}}\par\vspace{-8pt}
+    \rule{\textwidth}{0.6pt}
   \end{center}}
 
 \newcommand{\pageheading}[1]{\begin{center}{\fontsize{17}{20}\selectfont\textbf{#1}}\end{center}\vspace{6pt}}
@@ -83,34 +101,31 @@
 
 \begin{center}
 \setlength{\parskip}{0pt}
-\vspace*{0.1in}
-{\fontsize{18}{23}\selectfont\textbf{WHAT TRANSFERS ACROSS STUDIES? AN INTERNAL AND EXTERNAL AUDIT OF MACHINE LEARNING FOR MARINE MICROPLASTIC CONCENTRATIONS}\par}
-\vspace{0.35in}
+\vspace*{-0.2in}
+{\fontsize{20}{25}\selectfont\textbf{WHAT TRANSFERS ACROSS STUDIES? AN INTERNAL AND EXTERNAL AUDIT OF MACHINE LEARNING FOR MARINE MICROPLASTIC CONCENTRATIONS}\par}
+\vspace{0.25in}
 {\fontsize{16}{20}\selectfont\textbf{REPORT SUBMITTED IN PARTIAL FULFILLMENT OF THE REQUIREMENT FOR THE DEGREE OF}\par}
 \vspace{12pt}
 {\fontsize{16}{20}\selectfont\textbf{BACHELOR OF TECHNOLOGY\\IN\\INFORMATION TECHNOLOGY}\par}
-\vspace{18pt}
-{\fontsize{14}{17}\selectfont\textbf{By}\par}
-\vspace{16pt}
-{\fontsize{16}{19}\selectfont\textbf{Gourab Adhikari}\par}
-{\fontsize{13}{16}\selectfont\textit{(Roll Number: 230102003)}\par}
-{\fontsize{16}{19}\selectfont\textbf{Arnab Chakraborty}\par}
-{\fontsize{13}{16}\selectfont\textit{(Roll Number: 230102016)}\par}
-\vspace{18pt}
-{\fontsize{13}{16}\selectfont\textbf{UNDER THE GUIDANCE\\OF}\par}
-\vspace{8pt}
-{\fontsize{13}{16}\selectfont\textbf{Dr. Kuwali Talukdar}\par}
-{\fontsize{12}{15}\selectfont\textit{(Assistant Professor, Dept. of Information Technology)}\par}
-\vspace{14pt}
-\includegraphics[width=1.5in]{gauhati-university-color.png}\par
-\vspace{14pt}
-{\fontsize{16}{20}\selectfont\textbf{DEPARTMENT OF INFORMATION TECHNOLOGY\\GAUHATI UNIVERSITY\\GUWAHATI, INDIA}\par}
+\vspace{12pt}
+{\fontsize{16}{19}\selectfont\textbf{By}\par}
 \vspace{10pt}
-{\fontsize{13}{16}\selectfont December 2026\par}
+{\fontsize{16}{19}\selectfont\textbf{Gourab Adhikari}\par}
+{\fontsize{12}{15}\selectfont\textbf{Roll Number: 230102003}\par}
+{\fontsize{16}{19}\selectfont\textbf{Arnab Chakraborty}\par}
+{\fontsize{12}{15}\selectfont\textbf{Roll Number: 230102016}\par}
+\vspace{12pt}
+{\fontsize{12}{15}\selectfont\textbf{UNDER THE GUIDANCE\\OF}\par}
+\vspace{8pt}
+{\fontsize{12}{15}\selectfont\textbf{Dr. Kuwali Talukdar}\par}
+{\fontsize{12}{15}\selectfont\textit{(Assistant Professor, Dept. of Information Technology)}\par}
+\vspace{10pt}
+\includegraphics[width=1.25in]{gauhati-university-color.png}\par
+\vspace{10pt}
+{\fontsize{14}{17}\selectfont\textbf{DEPARTMENT OF INFORMATION TECHNOLOGY\\GAUHATI UNIVERSITY\\GUWAHATI, INDIA\\[6pt]DECEMBER 2026}\par}
 \end{center}
 
-\begin{spacing}{1.15}
-\fontsize{13}{16}\selectfont
+\begin{onehalfspace}
 
 \clearpage
 \departmentheader
@@ -135,9 +150,31 @@ We further declare that this report, or any substantial portion thereof, has not
 \vspace{0.1in}
 \pageheading{CERTIFICATE}
 
-This is to certify that \textbf{Gourab Adhikari} and \textbf{Arnab Chakraborty} bearing Roll Nos.\ 230102003 and 230102016 respectively, have successfully carried out the project work ``\textit{\reporttitle}'' under my supervision and have compiled this report reflecting the candidates work in the semester-long project. The candidates did this project full time during the whole semester under my supervision, and the analysis, results, and claims are all related to their studies and work during the semester.
+\begingroup
+\setlength{\parindent}{2.5em}
+This is to certify that \textbf{Gourab Adhikari} and \textbf{Arnab Chakraborty} bearing Roll Nos.\ 230102003 and 230102016 respectively, have carried out the project work ``\textit{\reporttitle}'' under my supervision and have compiled this report reflecting the candidates' work in the semester-long project. The candidates did this project full time during the whole semester under my supervision, and the analysis, results, and claims are all related to their studies and work during the semester.
 
-I recommend submission of this project report as partial fulfillment of the requirements for the degree of Bachelor of Technology in Information Technology.
+I recommend submission of this project report as a part for partial fulfillment of the requirements for the degree of Bachelor of Technology in Information Technology of Gauhati University.
+\endgroup
+
+\vspace{1in}
+\begin{flushright}
+\begin{minipage}{2.6in}
+\rule{2.4in}{0.4pt}\\
+\textbf{Dr. Kuwali Talukdar}\\
+(Assistant Professor)\\
+(Dept. of Information Technology)
+\end{minipage}
+\end{flushright}
+
+\clearpage
+\departmentheader
+\vspace{0.2in}
+\begin{flushright}Date: \rule{1in}{0.4pt}\end{flushright}
+\vspace{0.1in}
+\pageheading{TO WHOM IT MAY CONCERN}
+
+This is to certify that \textbf{Gourab Adhikari} and \textbf{Arnab Chakraborty}, bearing Roll Nos.\ 230102003 and 230102016 respectively, B.Tech.\ students of the Department of Information Technology, Gauhati University, have submitted the softcopy of their project for screening through anti-plagiarism software, and the similarity of the report was found to be \rule{0.6in}{0.4pt}\% (\rule{2.2in}{0.4pt} percent in words).
 
 \vspace{0.8in}
 \textbf{Dr. Kuwali Talukdar}\\
@@ -157,15 +194,15 @@ We extend our heartfelt thanks to the developers of the open-source tools and li
 
 Finally, we would like to thank our families and friends for their continuous support and encouragement throughout our academic journey.
 
-\vspace{0.6in}
+\vspace{0.3in}
 \begin{flushright}
 \textbf{Gourab Adhikari}\\
-\textit{(Roll No. 230102003)}\\[0.35in]
+\textit{(Roll No. 230102003)}\\[0.25in]
 \textbf{Arnab Chakraborty}\\
 \textit{(Roll No. 230102016)}
 \end{flushright}
 
-\end{spacing}
+\end{onehalfspace}
 \end{singlespace}
 
 \clearpage
@@ -257,7 +294,43 @@ AOMI holds no new pump or bottle surveys, so we added four PANGAEA datasets that
 
 The compilation in~\cite{zhao2025} gathers subsurface samples from 1 to 60~m and publishes the mesh or filter size and sampling method of each sample (CC BY 4.0)~\cite{zhao2025data}. We drop the five source studies that NCEI holds, even where NCEI holds only part of a study, and keep nine. They give 461 samples: 436 from ships' underway pumps with 10 to 330~$\mu$m filters, 15 from Niskin bottles, and 10 from a MultiNet. We also drop one study without reported concentrations. The compilation gives no sampling date or depth. We set the year to two years before publication, leave the month to the training-fold imputer, and fill depth with the median depth of NCEI samples of the same family (3~m for pumps, 0.45~m for bottles, and 0~m for the MultiNet). Where the mesh is blank we use the lower size limit that the compilation reports. The protocol models use neither year nor month, so the date assumptions do not enter them, but they do use depth, and we repeat the test with the compilation's pumps at 1~m and 10~m.
 
-\chapter{METHODS}
+\chapter{METHODOLOGY AND SYSTEM ARCHITECTURE}
+
+Figure~\ref{fig:pipeline} shows the whole system. NCEI samples are filtered, unit-corrected, and turned into eight features. The models are trained on NCEI, tested on unseen NCEI studies under several validation schemes and on the outside data, and given study-calibrated prediction intervals. The rest of this chapter describes each part.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+\node[inbox=4.4cm] (ncei) at (0,0) {\textbf{NCEI export}\\29,076 records, 35 columns};
+\node[inbox=4.4cm] (filter) at (0,-1.6) {Ocean water, pieces/m$^3$\\16,988 samples, 72 studies};
+\node[rbox=4.4cm] (fix) at (0,-3.2) {Unit fix $\times10^6$\\Barrows (1,389), Dehm (81)};
+\node[inbox=4.4cm] (feat) at (0,-4.8) {Target $y=\log_{10}(c+10^{-3})$\\8 features};
+\node[inbox=4.4cm] (ext) at (9,0) {\textbf{Outside data}\\AOMI, PANGAEA,\\Zhao compilation};
+\node[rbox=4.4cm] (dedup) at (9,-1.6) {Drop NCEI overlap\\source, DOI, 15 km and 31 days};
+\node[inbox=4.4cm] (extset) at (9,-3.2) {3,044 samples, 39 groups\\same 8 features};
+\node[mbox=5.6cm] (models) at (4.5,-6.6) {\textbf{Models} (LightGBM based)\\baseline, constrained protocol,\\interaction-constrained, Within-Between\\Physics, two-part, Tobit};
+\node[mbox=4.4cm] (internal) at (1.2,-8.9) {\textbf{Internal test}\\random, study, organization,\\time, strict ocean holdout};
+\node[mbox=4.4cm] (external) at (7.8,-8.9) {\textbf{External test}\\train on all NCEI,\\predict outside data};
+\node[rbox=4.4cm] (cqr) at (12,-6.6) {\textbf{Intervals}\\study-grouped CQR,\\reliability flags};
+\node[obox=6.2cm] (metrics) at (4.5,-10.9) {\textbf{Scores}\\\Rsq{}, MAE, study MAE, within $10\times$, $>100\times$,\\NLL, AUC, interval coverage and width};
+\draw[flow] (ncei) -- (filter);
+\draw[flow] (filter) -- (fix);
+\draw[flow] (fix) -- (feat);
+\draw[flow] (feat) -- (models);
+\draw[flow] (ext) -- (dedup);
+\draw[flow] (dedup) -- (extset);
+\draw[flow] (extset) -- (external);
+\draw[flow] (models) -- (internal);
+\draw[flow] (models) -- (external);
+\draw[flow] (models) -- (cqr);
+\draw[flow] (cqr) |- (metrics);
+\draw[flow] (internal) -- (metrics);
+\draw[flow] (external) -- (metrics);
+\end{tikzpicture}}
+\caption[System architecture]{System architecture. Blue boxes are data, orange boxes are corrections and calibration steps, green boxes are models and tests, and the grey box lists the scores.}
+\label{fig:pipeline}
+\end{figure}
 
 \section{Features and Baseline Models}
 
@@ -346,7 +419,7 @@ Pooled \Rsq{} also hides how uneven the folds are. The Sea Education Association
 \caption[Baseline models under random, study-grouped, and chronological validation]{Baseline models. Study-grouped columns are means over ten study-grouped fold assignments. Fold \Rsq{} averages per-fold scores instead of pooling them. The chronological columns use one train-before-2015 split, scored on all test samples and on test studies unseen in training. Bold marks the best value in each column.}
 \label{tab:baseline}
 \small
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.3pt}
 \begin{tabular}{@{}lcccccccc@{}}
 \toprule
  & Random & \multicolumn{5}{c}{Study-grouped} & \multicolumn{2}{c}{Chronological \Rsq}\\
@@ -550,7 +623,7 @@ Table~\ref{tab:random} scores the same models on random folds. There the constra
 \caption[Main models under study, organization, and leave-one-ocean-out validation]{Main models over ten study-grouped fold assignments, ten organization-grouped fold assignments (49 organizations), and strict leave-one-ocean-out. Panel (a) gives the study-grouped scores, and panel (b) the error shares and the other validation schemes. Wins count the study-grouped assignments in which a model beats baseline LightGBM. Coord.\ stage: second-stage coordinate tree. Bold marks the best value in each column, excluding the oracle.}
 \label{tab:v2}
 \small
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{2.3pt}
 \begin{tabular}{@{}lccccc@{}}
 \multicolumn{6}{@{}l}{(a) Study-grouped}\\
 \toprule
@@ -594,7 +667,7 @@ Study-constant oracle (reference) & 81.5\% & 5.6\% & -- & -- & --\\
 \caption[Main models on random folds against unseen studies]{Main models on random five-fold splits (mean over seeds 0 to 9) and on unseen studies (mean over ten study-grouped assignments). Drop is the random \Rsq{} minus the unseen \Rsq{}. The lower rows are scored on detected samples only. The baseline's single-seed random score in Table~\ref{tab:baseline} is 0.763. Bold marks the smallest drop in each panel.}
 \label{tab:random}
 \small
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 Model & Random \Rsq{} & Unseen \Rsq{} & Drop & Random MAE & Unseen MAE\\
@@ -737,14 +810,24 @@ The results support four recommendations for anyone modeling pooled microplastic
 
 Each survey usually uses one protocol in one region, so observational data cannot fully separate the selectivity of the sampler from unrecorded laboratory practice or from sampled volume, which drives zero counts. The export records no sampled volume, station identifier, or laboratory method, so the models cannot use them. The outside pump and bottle samples come from 11 studies, and the compilation records no sampling date or depth, so we assumed both. Two of its studies come from the group behind NCEI's Yakushev study. Eleven Japanese groups hold 62\% of the AOMI samples (56\% in the eight mainly 0.35~mm groups), and four of the kept AOMI groups come from organizations that also have studies in NCEI. We removed NCEI duplicates with a heuristic match on source, DOI, date, and location, and the protocol models are sensitive to the net depth we assume for these tows. The drift field uses annual-mean velocities, and wind-driven vertical mixing at the sampling date is untested. The bongo-net values stay unverified, and the Dehm correction rests on the abstract. The ten fold assignments reuse the same 72 studies, so their spread shows how much a score depends on the split, not how well a gain would hold on new studies. Finally, we designed each fix after inspecting out-of-fold error on the same 72 studies, and the external test suggests their gains partly reflect overfitting to these studies.
 
-\chapter{CONCLUSION}
+\chapter{CONCLUSION AND FUTURE WORK}
 
-On 16,988 ocean-water samples from 72 NCEI studies, random cross-validation overstates the accuracy of predictions for a new study by about 0.31 in \Rsq{}. Left uncorrected, two studies with a $10^6$ unit error turn every study-grouped \Rsq{} negative. After the correction, sampling protocol carries most of what transfers inside NCEI, through the contrast between bulk water and nets, while location and time alone score below zero. On 2,429 samples from 26 surface-net survey groups outside NCEI, no trained model beats the mean of NCEI's surface-net studies, and the protocol-based models do worst. On 571 outside pump and bottle samples, models that see mesh size beat sampler-family constants and location and time alone, though which model is best depends on the assumed sampling depth. Study-grouped CQR keeps close to nominal coverage inside NCEI (90.9\%) and outside it (93.7\%), where ensemble spread covers 15.2\% and 19.5\%. Constrained protocol trees, a within-study drift term, and a two-part model for non-detects raise scores inside NCEI. The bootstrap separates neither the constraint nor the drift-term gain from zero, the two-part gain comes mostly from modeling zeros separately, and the constrained models fail on new net surveys. Predicting zeros, future surveys, and new net surveys from other organizations is still unsolved. A larger outside test with dated pump and bottle surveys is the next step.
+On 16,988 ocean-water samples from 72 NCEI studies, random cross-validation overstates the accuracy of predictions for a new study by about 0.31 in \Rsq{}. Left uncorrected, two studies with a $10^6$ unit error turn every study-grouped \Rsq{} negative. After the correction, sampling protocol carries most of what transfers inside NCEI, through the contrast between bulk water and nets, while location and time alone score below zero. On 2,429 samples from 26 surface-net survey groups outside NCEI, no trained model beats the mean of NCEI's surface-net studies, and the protocol-based models do worst. On 571 outside pump and bottle samples, models that see mesh size beat sampler-family constants and location and time alone, though which model is best depends on the assumed sampling depth. Study-grouped CQR keeps close to nominal coverage inside NCEI (90.9\%) and outside it (93.7\%), where ensemble spread covers 15.2\% and 19.5\%. Constrained protocol trees, a within-study drift term, and a two-part model for non-detects raise scores inside NCEI. The bootstrap separates neither the constraint nor the drift-term gain from zero, the two-part gain comes mostly from modeling zeros separately, and the constrained models fail on new net surveys. Predicting zeros, future surveys, and new net surveys from other organizations is still unsolved.
+
+\section{Future Work}
+
+\begin{itemize}
+\item A larger outside test with dated pump and bottle surveys, so that the external scores no longer depend on an assumed sampling depth and year.
+\item Sampled volume as a feature. It likely drives zero counts, and the detection classifier of the two-part model does worse on unseen studies than predicting every sample as detected (Table~\ref{tab:classifier}).
+\item Detection AUC computed within each held-out fold for every censored model, and a detection classifier stopped near the 15 rounds where its held-out log-loss is lowest.
+\item A drift field built from currents at each sampling date, with wind-driven vertical mixing, instead of annual-mean velocities.
+\item Reporting the unit error to NCEI, and verifying the bongo-net study and the full text of the Dehm study.
+\end{itemize}
 
 \section*{Data and Code Availability}
 \addcontentsline{toc}{section}{Data and Code Availability}
 
-All code, the NCEI export, the AOMI, PANGAEA, and compilation downloads, the unit corrections, and the drifter field are available from the authors on request. The script \texttt{experiments.py} reproduces Tables~\ref{tab:baseline}, \ref{tab:sensitivity}, \ref{tab:intervals}, and~\ref{tab:flags}, and the environmental-covariate, calibration, and ranking results. The script \texttt{experiments\_v2.py} reproduces Tables~\ref{tab:ablation}, \ref{tab:v2}, \ref{tab:censored}, and~\ref{tab:robustness} and the bootstrap. The script \texttt{external.py} reproduces Table~\ref{tab:external} and the external interval coverage, and \texttt{paper/figures.py} draws the figures.
+All code, the NCEI export, the AOMI, PANGAEA, and compilation downloads, the unit corrections, and the drifter field are available from the authors on request. The script \texttt{experiments.py} reproduces Tables~\ref{tab:baseline}, \ref{tab:sensitivity}, \ref{tab:intervals}, and~\ref{tab:flags}, and the environmental-covariate, calibration, and ranking results. The script \texttt{experiments\_v2.py} reproduces Tables~\ref{tab:ablation}, \ref{tab:v2}, \ref{tab:censored}, and~\ref{tab:robustness} and the bootstrap. The script \texttt{experiments\_v3.py} reproduces Tables~\ref{tab:random} and~\ref{tab:classifier} and Figure~\ref{fig:classifier}. The script \texttt{external.py} reproduces Table~\ref{tab:external} and the external interval coverage, and \texttt{paper/figures.py} draws the figures.
 
 \cleardoublepage
 \phantomsection
