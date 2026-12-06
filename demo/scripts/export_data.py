@@ -6,7 +6,6 @@ import zipfile
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
 from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
@@ -74,7 +73,8 @@ MODEL_KEYS = {
     "Study-constant oracle": ("oracle", "Study-constant oracle"),
 }
 
-Json = dict[str, Any]
+type JsonValue = None | bool | int | float | str | list["JsonValue"] | dict[str, "JsonValue"]
+type Json = dict[str, JsonValue]
 
 
 def write_json(name: str, payload: Json) -> None:
@@ -226,7 +226,7 @@ def recorded_fits() -> Iterator[list[LGBMRegressor]]:
     fitted: list[LGBMRegressor] = []
 
     class RecordingRegressor(LGBMRegressor):
-        def fit(self, *args: Any, **kwargs: Any) -> "RecordingRegressor":
+        def fit(self, *args: object, **kwargs: object) -> "RecordingRegressor":
             super().fit(*args, **kwargs)
             fitted.append(self)
             return self
@@ -242,25 +242,37 @@ def fit_once(predict: Predictor, train: pd.DataFrame, test: pd.DataFrame) -> tup
     return prediction, model
 
 
-def flatten_tree(root: Json) -> Json:
-    tree: Json = {"feature": [], "threshold": [], "left": [], "right": [], "leaf": []}
+def flatten_tree(root: dict[str, object]) -> Json:
+    feature: list[JsonValue] = []
+    threshold: list[JsonValue] = []
+    left: list[JsonValue] = []
+    right: list[JsonValue] = []
+    leaf: list[JsonValue] = []
 
-    def visit(node: Json) -> int:
+    def visit(node: dict[str, object]) -> int:
         if "leaf_value" in node:
-            tree["leaf"].append(float(f"{node['leaf_value']:.{LEAF_DIGITS}g}"))
-            return -len(tree["leaf"])
+            leaf_val = node["leaf_value"]
+            assert isinstance(leaf_val, (int, float))
+            leaf.append(float(f"{leaf_val:.{LEAF_DIGITS}g}"))
+            return -len(leaf)
         assert node["decision_type"] == "<=" and node["missing_type"] == "None", node
-        index = len(tree["feature"])
-        tree["feature"].append(node["split_feature"])
-        tree["threshold"].append(float(f"{node['threshold']:.{THRESHOLD_DIGITS}g}"))
-        tree["left"].append(0)
-        tree["right"].append(0)
-        tree["left"][index] = visit(node["left_child"])
-        tree["right"][index] = visit(node["right_child"])
+        split_feature = node["split_feature"]
+        threshold_val = node["threshold"]
+        left_child = node["left_child"]
+        right_child = node["right_child"]
+        assert isinstance(split_feature, int) and isinstance(threshold_val, (int, float))
+        assert isinstance(left_child, dict) and isinstance(right_child, dict)
+        index = len(feature)
+        feature.append(split_feature)
+        threshold.append(float(f"{threshold_val:.{THRESHOLD_DIGITS}g}"))
+        left.append(0)
+        right.append(0)
+        left[index] = visit(left_child)
+        right[index] = visit(right_child)
         return index
 
     visit(root)
-    return tree
+    return {"feature": feature, "threshold": threshold, "left": left, "right": right, "leaf": leaf}
 
 
 def exported_model(model: LGBMRegressor, cols: list[str], ncei: pd.DataFrame) -> Json:
@@ -303,10 +315,15 @@ def fixture_inputs(rows: pd.DataFrame) -> list[Json]:
     ]
 
 
+def oof_cqr_wide_width(ncei: pd.DataFrame) -> float:
+    [study_folds] = repeated_folds(ncei, repeats=1)
+    oof_split = interval_split(ncei, study_folds, alpha=ALPHA)
+    widths = (oof_split.cqr_study_hi - oof_split.cqr_study_lo).to_numpy()
+    return float(np.quantile(widths, 0.75))
+
+
 def export_models(ncei: pd.DataFrame, ext: pd.DataFrame) -> None:
     fixtures = fixture_rows(ncei, ext)
-    test = pd.concat([fixtures, ncei], ignore_index=True)
-    fixture_count = len(fixtures)
     specs: dict[str, tuple[Predictor, list[str]]] = {
         "baseline": (predict_baseline, FEATURES),
         "constrained": (predict_constrained_protocol, PROTOCOL_FEATURES),
@@ -315,18 +332,21 @@ def export_models(ncei: pd.DataFrame, ext: pd.DataFrame) -> None:
         "cqrHi": (quantile_predictor(1 - ALPHA / 2), FEATURES),
     }
     predictions: dict[str, np.ndarray] = {}
-    models: dict[str, Json] = {}
+    models: dict[str, JsonValue] = {}
     for name, (predict, cols) in specs.items():
-        predictions[name], model = fit_once(predict, ncei, test)
-        models[name] = exported_model(model, cols, ncei)
-        print(f"model {name}: {len(models[name]['trees'])} trees")
+        predictions[name], model = fit_once(predict, ncei, fixtures)
+        exported = exported_model(model, cols, ncei)
+        models[name] = exported
+        trees = exported["trees"]
+        assert isinstance(trees, list)
+        print(f"model {name}: {len(trees)} trees")
 
-    lo_fixture, hi_fixture = predictions["cqrLo"][:fixture_count], predictions["cqrHi"][:fixture_count]
-    q_cqr_study = study_cqr_quantile(ncei, fixtures, lo_fixture, hi_fixture)
-    lo_all, hi_all = predictions["cqrLo"][fixture_count:], predictions["cqrHi"][fixture_count:]
-    widths = np.maximum(lo_all, hi_all) - np.minimum(lo_all, hi_all) + 2 * q_cqr_study
+    q_cqr_study = study_cqr_quantile(ncei, fixtures, predictions["cqrLo"], predictions["cqrHi"])
+    wide_width = oof_cqr_wide_width(ncei)
     intervals = pd.read_csv(ARTIFACTS / "audit_intervals.csv").set_index("method")
-    expected = [{name: float(predictions[name][i]) for name in specs} for i in range(fixture_count)]
+    expected: list[JsonValue] = [
+        {name: float(predictions[name][i]) for name in specs} for i in range(len(fixtures))
+    ]
 
     numeric = [c for c in FEATURES if c != "method_family"]
     write_json("models.json", {
@@ -339,12 +359,12 @@ def export_models(ncei: pd.DataFrame, ext: pd.DataFrame) -> None:
         },
         "physicsBeta": within_study_slope(ncei),
         "cqrStudyQuantile": q_cqr_study,
-        "cqrWideWidthLog10": float(np.quantile(widths, 0.75)),
+        "cqrWideWidthLog10": wide_width,
         "ensembleHalfWidthLog10": float(intervals.loc[ENSEMBLE_90, "median_width_log10"] / 2),
         "models": models,
         "fixtures": [{"input": i, "expected": e} for i, e in zip(fixture_inputs(fixtures), expected, strict=True)],
     })
-    print(f"q_cqr_study {q_cqr_study:.4f}, beta {within_study_slope(ncei):.4f}")
+    print(f"q_cqr_study {q_cqr_study:.4f}, wide_width {wide_width:.4f}, beta {within_study_slope(ncei):.4f}")
 
 
 def csv(name: str) -> pd.DataFrame:
@@ -361,11 +381,10 @@ def row(frame: pd.DataFrame, **match: str) -> pd.Series:
 
 def unit_fix_scores(sensitivity: pd.DataFrame, audit: pd.DataFrame, subset: str) -> Json:
     return {
-        "baselineR2": row(sensitivity, subset=subset, model=BASELINE).R2_mean,
-        "constrainedR2": row(sensitivity, subset=subset, model=CONSTRAINED).R2_mean,
-        "physicsR2": row(sensitivity, subset=subset, model=PHYSICS).R2_mean,
-        "baselineMae": row(sensitivity, subset=subset, model=BASELINE).MAE,
-        "yVariance": row(audit, subset=subset).y_variance,
+        "baselineR2": float(row(sensitivity, subset=subset, model=BASELINE).R2_mean),
+        "constrainedR2": float(row(sensitivity, subset=subset, model=CONSTRAINED).R2_mean),
+        "baselineMae": float(row(sensitivity, subset=subset, model=BASELINE).MAE),
+        "yVariance": float(row(audit, subset=subset).y_variance),
     }
 
 

@@ -39,3 +39,15 @@ export function useDriftSeek(): (step: number) => void {
     [dataset, simulation],
   );
 }
+
+export function useDriftReseed(): () => void {
+  const { dataset, simulation } = useRuntime();
+  return useCallback(() => {
+    simulation.reseed();
+    patch("drift", {
+      playing: false,
+      step: simulation.step,
+      concentratedShare: concentratedShare(dataset.grid, simulation.particles),
+    });
+  }, [dataset, simulation]);
+}

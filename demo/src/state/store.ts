@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Family } from "../data/schema.ts";
+import type { Archive, Family } from "../data/schema.ts";
 import type { LatLon } from "../geo.ts";
 
 export const MODES = [
@@ -51,14 +51,13 @@ export interface WorkbenchState {
     colorBy: ColorBy;
     units: UnitView;
     focus: FocusId;
-    archive: Filter<string>;
+    archive: Filter<Archive>;
     family: Filter<Family>;
     ocean: Filter<string>;
   };
   split: { view: SplitView; fold: number };
   probe: ProbeSettings;
   selectedSample: number | null;
-  hoveredSample: number | null;
 }
 
 export const useWorkbench = create<WorkbenchState>()(() => ({
@@ -92,7 +91,6 @@ export const useWorkbench = create<WorkbenchState>()(() => ({
     month: 7,
   },
   selectedSample: null,
-  hoveredSample: null,
 }));
 
 type Section = "drift" | "audit" | "split" | "probe";
@@ -102,7 +100,7 @@ export function patch<K extends Section>(section: K, changes: Partial<WorkbenchS
 }
 
 export function setMode(mode: Mode): void {
-  useWorkbench.setState({ mode, selectedSample: null, hoveredSample: null });
+  useWorkbench.setState({ mode, selectedSample: null });
 }
 
 export function flyTo(flight: Flight): void {

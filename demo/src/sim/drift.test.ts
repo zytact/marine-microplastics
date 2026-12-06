@@ -106,4 +106,18 @@ describe("DriftSimulation", () => {
     b.seek(25);
     expect(a.particles.y).toEqual(b.particles.y);
   });
+
+  it("re-seeds with a distinct uniform ocean release and resets step to zero", () => {
+    const simulation = new DriftSimulation(grid, 300);
+    const initial = simulation.particles.x.slice();
+    simulation.seek(15);
+    simulation.reseed();
+    expect(simulation.step).toBe(0);
+    expect(simulation.particles.x).not.toEqual(initial);
+    simulation.seek(10);
+    const reseededStep10 = simulation.particles.x.slice();
+    simulation.seek(3);
+    simulation.seek(10);
+    expect(simulation.particles.x).toEqual(reseededStep10);
+  });
 });

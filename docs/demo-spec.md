@@ -1,4 +1,4 @@
-# Interactive 3D Ocean Transport Simulation and Audit Workbench Spec
+# Interactive 3D ocean transport simulation and audit workbench spec
 
 ## Purpose
 
@@ -45,7 +45,7 @@ Runs with `.venv/bin/python demo/scripts/export_data.py` from the repository roo
    - `physics`: Within-Between Physics (`within_study_slope` beta + shallow protocol tree on residual target)
    - `cqr_lo` and `cqr_hi`: 5% and 95% quantile LightGBM models plus the study-weighted conformal quantile `q_cqr_study` (from 4-fold study-grouped inner CV matching `experiments.py:interval_split`)
    - `ensemble_spread_ref`: median 10-seed ensemble half-width (`1.645 * std`) or 10 lightweight seed trees/std lookup so the probe compares real ensemble spread vs study-grouped CQR.
-   - `preprocessing`: exact `SimpleImputer` training medians and `OneHotEncoder` category order, training mesh min/max bounds (`mesh_min`, `mesh_max`), and thinned NCEI coordinate index per `method_family` for accurate haversine nearest-same-family distance (`> 500 km` flag).
+   - `preprocessing`: exact `SimpleImputer` training medians and `OneHotEncoder` category order, training mesh min/max bounds (`mesh_min`, `mesh_max`), and offset. Same-family NCEI coordinates for haversine nearest-neighbor distance (`> 500 km` flag) are built directly from `samples.json` at load time to avoid duplicating coordinates.
    - `verification_fixtures`: 12 sample input vectors with their exact Python LightGBM predictions so Vitest tests verify TypeScript tree evaluation matches Python to within `1e-5`.
 
 ## Interactive 3D UI requirements
@@ -58,7 +58,7 @@ Runs with `.venv/bin/python demo/scripts/export_data.py` from the repository roo
 - Smooth `OrbitControls` with damping, plus smooth camera fly-to transitions when selecting an ocean gyre or audit study.
 - Responsive and crisp at 1280x720 and 1920x1080 projector resolutions.
 
-### Mode 1: 5-Year Lagrangian Drift Simulation (default mode)
+### Mode 1: five-year Lagrangian drift simulation (default mode)
 
 - Runs live particle advection directly in WebGL/Three.js (`20,000` to `30,000` particles) on the exact 1-degree NOAA `u`/`v` velocity field using the exact physics from `core.py`:
   - Uniform random release across valid ocean cells at `t = 0`.
@@ -78,7 +78,7 @@ Runs with `.venv/bin/python demo/scripts/export_data.py` from the repository roo
   - Live telemetry: active particles, simulation year/step, share of particles concentrated in top 10% accumulation cells.
   - Plain-language note backed by `benchmarks.json`: the drift field adds `+0.009` R2 globally (`0.543` to `0.552`) and gives median Spearman rho `+0.141` within surface-net studies, showing transport physics captures within-survey gradients but cannot erase protocol gaps across studies.
 
-### Mode 2: Global Sample Audit and `10^6` Unit-Fix Switch
+### Mode 2: global sample audit and `10^6` unit-fix switch
 
 - Renders all `16,988` NCEI samples and `3,044` external samples on the 3D globe as GPU `THREE.Points` with hover/click picking.
 - Color-by selector:
@@ -94,17 +94,17 @@ Runs with `.venv/bin/python demo/scripts/export_data.py` from the repository roo
 - Filter controls: Archive, Sampler family, Ocean basin.
 - Click any sample point to open a clean Sample Inspector card showing coordinates, year, archive, study/organization, sampling method, family, mesh size (mm), depth (m), concentration (`pieces/m3`), `log10(c + 0.001)`, `lag_acc`, and whether the row is affected by the `10^6` unit fix.
 
-### Mode 3: Split Leakage and External Transfer Audit
+### Mode 3: split leakage and external transfer audit
 
 - Three-way view switcher on the globe:
   1. **Random 5-Fold Split**: colors NCEI points blue (train) and amber-orange (test) for the selected fold (`Fold 1` to `Fold 5`). Shows test samples interleaved directly along the same cruise tracks as training samples. Displays `LightGBM R2 = 0.761` (10-seed mean; seed 0 `0.763`), `MAE = 0.574`.
-  2. **Study-Grouped 5-Fold Split**: colors entire studies/cruises amber-orange together for the selected fold (`Fold 1` to `Fold 5`). Displays the `~0.31` R2 drop (`0.761` to `0.456`), Location and Time alone (`-0.022`), and Study-constant oracle (`0.631` variance explained by study identity alone).
+  2. **Study-Grouped 5-Fold Split**: colors entire studies/cruises amber-orange together for the selected fold (`Fold 1` to `Fold 5`). Displays the `~0.31` R2 drop (`0.761` to `0.456`), Location and Time alone (`-0.022`), study ICC (`0.631` variance share between studies), and study-constant oracle (`0.666` R2).
   3. **External Transfer (`3,044` Unseen Samples)**: highlights AOMI, PANGAEA, and Zhao et al. 2025 samples on the globe while muting NCEI training points, and displays an honest comparison table from `external_scores.csv`:
      - On AOMI surface nets (`2,429` samples, `26` groups), no trained model beats the study-weighted NCEI net mean (`MAE 0.754` vs Baseline `0.920`; Constrained/Physics `1.44` to `1.49`).
      - On outside pump and bottle samples (`571` samples), models using mesh size (`MAE 0.88` to `1.14`) beat family constants (`1.32` to `1.46`) and location/time (`1.37`) across assumed pump depths (`1 m`, `3 m`, `10 m`), while noting the winning model depends on assumed depth.
 - Compact expandable Model Benchmark chart from `v2_global_benchmark.csv` and `v2_study_bootstrap.csv`, noting that the 72-study bootstrap does not separate Constrained or Physics R2 gains from zero (`-0.047` to `+0.198`).
 
-### Mode 4: Protocol vs. Geography and Honest Uncertainty Probe
+### Mode 4: protocol vs. geography and honest uncertainty probe
 
 - Framed explicitly around why clicking the ocean cannot reliably predict microplastic counts without protocol and calibrated uncertainty.
 - Interactive globe picking: click anywhere on the ocean surface (or choose presets: North Pacific Gyre, North Atlantic, Coastal Shelf, Southern Ocean) to place a 3D ocean pin and read its exact `lat`, `lon`, and interpolated `lag_acc` accumulation value.

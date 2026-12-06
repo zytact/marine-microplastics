@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { AdditiveBlending, BackSide, Vector3 } from "three";
 import { hex } from "../color/ramps.ts";
 import { useDataset } from "../data/runtime.ts";
@@ -30,6 +30,10 @@ export function Earth() {
     () => segmentGeometry(graticulePolylines(), RADIUS.graticule),
     [],
   );
+
+  useEffect(() => () => earthUniforms.uOcean.value.dispose(), [earthUniforms]);
+  useEffect(() => () => coastGeometry.dispose(), [coastGeometry]);
+  useEffect(() => () => graticuleGeometry.dispose(), [graticuleGeometry]);
 
   return (
     <group>

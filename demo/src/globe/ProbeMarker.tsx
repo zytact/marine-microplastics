@@ -30,6 +30,7 @@ export function ProbeMarker() {
     () => segmentGeometry([circlePolyline(at, FAR_FROM_FAMILY_KM, EARTH_RADIUS_KM)], RADIUS.arrows),
     [at],
   );
+  useEffect(() => () => ring.dispose(), [ring]);
   const stem = useMemo(() => {
     const direction = vectorFromLatLon(at, 1);
     return {

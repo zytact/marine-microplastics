@@ -1,15 +1,8 @@
 import { ACCUMULATION_RAMP, FLOW_RAMP, FLOW_SPEED_MAX } from "../color/ramps.ts";
-import { useDataset, useDriftSeek, useSimulation } from "../data/runtime.ts";
-import { GYRES } from "../globe/gyres.ts";
+import { useDataset, useDriftReseed, useDriftSeek, useSimulation } from "../data/runtime.ts";
+import { flyToGyre, GYRES } from "../globe/gyres.ts";
 import { DRIFT, elapsedYears } from "../sim/drift.ts";
-import {
-  DRIFT_SPEEDS,
-  flyTo,
-  patch,
-  toggleLayer,
-  useWorkbench,
-  type DriftLayer,
-} from "../state/store.ts";
+import { DRIFT_SPEEDS, patch, toggleLayer, useWorkbench, type DriftLayer } from "../state/store.ts";
 import { Note, Panel, Segmented, Stat, Toggle } from "../ui/controls.tsx";
 import { count, fixed, percent, signed } from "../ui/format.ts";
 import { Colorbar } from "../ui/Legend.tsx";
@@ -54,7 +47,7 @@ export function DriftControls() {
             <button
               key={gyre.name}
               type="button"
-              onClick={() => flyTo({ lat: gyre.lat, lon: gyre.lon, distance: 2.3 })}
+              onClick={() => flyToGyre(gyre)}
               className="rounded-lg bg-slate-900/60 px-2.5 py-1.5 text-left text-xs text-slate-200 ring-1 ring-white/5 hover:bg-amber-400/10 hover:ring-amber-300/30"
             >
               {gyre.name}
@@ -111,6 +104,7 @@ export function DriftContext() {
 
 export function DriftDock() {
   const seek = useDriftSeek();
+  const reseed = useDriftReseed();
   const { step, playing, speed, layers } = useWorkbench((state) => state.drift);
   const { grid } = useDataset();
   const finished = step >= DRIFT.steps;
@@ -135,7 +129,14 @@ export function DriftDock() {
           }}
           className="h-9 rounded-lg px-3 text-xs text-slate-300 ring-1 ring-white/10 hover:bg-white/5"
         >
-          Reset release
+          Reset
+        </button>
+        <button
+          type="button"
+          onClick={reseed}
+          className="h-9 rounded-lg px-3 text-xs text-slate-300 ring-1 ring-white/10 hover:bg-white/5"
+        >
+          Re-seed
         </button>
         <div className="w-36">
           <Segmented

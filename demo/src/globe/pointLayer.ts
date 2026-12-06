@@ -73,4 +73,9 @@ export class PointLayer {
       this.attributes[name].needsUpdate = true;
     }
   }
+
+  dispose(): void {
+    this.geometry.dispose();
+    this.material.dispose();
+  }
 }

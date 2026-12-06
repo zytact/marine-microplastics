@@ -14,6 +14,17 @@ export const RADIUS = {
   atmosphere: 1.1,
 } as const;
 
+function sphericalPoint(
+  lat: number,
+  lon: number,
+  radius: number,
+): readonly [number, number, number] {
+  const phi = lat * RADIANS;
+  const lambda = lon * RADIANS;
+  const cosPhi = radius * Math.cos(phi);
+  return [cosPhi * Math.cos(lambda), radius * Math.sin(phi), -cosPhi * Math.sin(lambda)];
+}
+
 export function writeLatLon(
   target: Float32Array,
   offset: number,
@@ -21,21 +32,15 @@ export function writeLatLon(
   lon: number,
   radius: number,
 ): void {
-  const phi = lat * RADIANS;
-  const lambda = lon * RADIANS;
-  target[offset] = radius * Math.cos(phi) * Math.cos(lambda);
-  target[offset + 1] = radius * Math.sin(phi);
-  target[offset + 2] = -radius * Math.cos(phi) * Math.sin(lambda);
+  const [x, y, z] = sphericalPoint(lat, lon, radius);
+  target[offset] = x;
+  target[offset + 1] = y;
+  target[offset + 2] = z;
 }
 
 export function vectorFromLatLon({ lat, lon }: LatLon, radius: number): Vector3 {
-  const phi = lat * RADIANS;
-  const lambda = lon * RADIANS;
-  return new Vector3(
-    radius * Math.cos(phi) * Math.cos(lambda),
-    radius * Math.sin(phi),
-    -radius * Math.cos(phi) * Math.sin(lambda),
-  );
+  const [x, y, z] = sphericalPoint(lat, lon, radius);
+  return new Vector3(x, y, z);
 }
 
 export function latLonFromVector(vector: Vector3): LatLon {

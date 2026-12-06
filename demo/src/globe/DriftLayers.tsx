@@ -5,10 +5,10 @@ import { FLOW_RAMP, FLOW_SPEED_MAX, sampleRamp } from "../color/ramps.ts";
 import { useDataset, useDriftSeek, useSimulation } from "../data/runtime.ts";
 import { DRIFT, type Particles } from "../sim/drift.ts";
 import { cellAt, cellCenter, GRID_COLS, type DriftGrid } from "../sim/grid.ts";
-import { flyTo, patch, useWorkbench } from "../state/store.ts";
+import { patch, useWorkbench } from "../state/store.ts";
 import { gridToLatLon, RADIUS, writeLatLon } from "./coords.ts";
 import { PointLayer } from "./pointLayer.ts";
-import { GYRES } from "./gyres.ts";
+import { flyToGyre, GYRES } from "./gyres.ts";
 import { SurfaceLabel } from "./SurfaceLabel.tsx";
 import { accumulationTexture } from "./textures.ts";
 
@@ -66,6 +66,7 @@ function Particles({ progress }: { progress: RefObject<number> }) {
     created.upload("aSize");
     return created;
   }, [count]);
+  useEffect(() => () => layer.dispose(), [layer]);
   const syncedVersion = useRef(-1);
 
   useFrame(({ gl }) => {
@@ -98,6 +99,7 @@ function writeFlowColors(grid: DriftGrid, particles: Particles, target: Float32A
 function AccumulationOverlay() {
   const { grid } = useDataset();
   const texture = useMemo(() => accumulationTexture(grid), [grid]);
+  useEffect(() => () => texture.dispose(), [texture]);
   return (
     <mesh>
       <sphereGeometry args={[RADIUS.overlay, 160, 120]} />
@@ -146,6 +148,7 @@ function arrowGeometry(grid: DriftGrid): BufferGeometry {
 function CurrentArrows() {
   const { grid } = useDataset();
   const geometry = useMemo(() => arrowGeometry(grid), [grid]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <lineSegments geometry={geometry}>
       <lineBasicMaterial vertexColors transparent opacity={0.9} depthWrite={false} />
@@ -160,7 +163,7 @@ function GyrePins() {
         <SurfaceLabel key={gyre.name} at={gyre}>
           <button
             type="button"
-            onClick={() => flyTo({ lat: gyre.lat, lon: gyre.lon, distance: 2.3 })}
+            onClick={() => flyToGyre(gyre)}
             className="group flex -translate-x-1.5 -translate-y-1.5 items-center gap-2 whitespace-nowrap"
           >
             <span className="relative flex size-3">

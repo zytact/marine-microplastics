@@ -1,7 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { Vector3, type Camera } from "three";
-import { archiveOf, categoryName } from "../data/load.ts";
+import { archiveOf, categoryName, sampleLatLon } from "../data/load.ts";
 import { useDataset } from "../data/runtime.ts";
 import { useWorkbench } from "../state/store.ts";
 import { piecesPerCubicMetre } from "../model/estimate.ts";
@@ -32,6 +32,8 @@ export function SamplePoints() {
     created.upload("position", "aFrom");
     return created;
   }, [samples]);
+
+  useEffect(() => () => layer.dispose(), [layer]);
 
   useEffect(() => {
     writeSampleStyle(samples, { mode, audit, split, probeFamily, selected }, layer.arrays);
@@ -123,7 +125,7 @@ function SampleTooltip({ index }: { index: number }) {
   const units = useWorkbench((state) => (state.mode === "audit" ? state.audit.units : "corrected"));
   const y = displayedY(samples, units, index);
   return (
-    <SurfaceLabel at={{ lat: samples.lat[index] ?? 0, lon: samples.lon[index] ?? 0 }}>
+    <SurfaceLabel at={sampleLatLon(samples, index)}>
       <div className="pointer-events-none ml-3 -translate-y-1/2 rounded-lg bg-slate-950/85 px-2.5 py-1.5 text-[11px] whitespace-nowrap text-slate-200 ring-1 ring-sky-300/25 backdrop-blur">
         <div className="font-medium text-sky-100">{archiveOf(samples, index)}</div>
         <div className="text-slate-400">{categoryName(samples.method, index)}</div>

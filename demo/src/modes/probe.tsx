@@ -36,25 +36,36 @@ const MONTHS = [
 ] as const;
 const YEARS = { min: 1972, max: 2024 } as const;
 
-function useProbe() {
-  const { grid, models, familyPoints } = useDataset();
+function useProbeLocation() {
+  const { grid } = useDataset();
   const probe = useWorkbench((state) => state.probe);
   const lagAcc = useMemo(
     () => grid.lagAcc[nearestOceanCell(grid, { lat: probe.lat, lon: probe.lon })] ?? 0,
     [grid, probe.lat, probe.lon],
   );
-  const input: ProtocolInput = {
-    lat: probe.lat,
-    lon: probe.lon,
-    year: probe.year,
-    month: probe.month,
-    meshMm: probe.meshMm,
-    depthM: probe.depthM,
-    family: probe.family,
-    lagAcc,
-  };
-  const result = estimate(models, input);
-  const flags = reliabilityFlags(input, result.cqr, models, familyPoints);
+  return { probe, lagAcc };
+}
+
+function useProbeEstimate() {
+  const { models, familyPoints } = useDataset();
+  const { probe, lagAcc } = useProbeLocation();
+  const { result, flags } = useMemo(() => {
+    const input: ProtocolInput = {
+      lat: probe.lat,
+      lon: probe.lon,
+      year: probe.year,
+      month: probe.month,
+      meshMm: probe.meshMm,
+      depthM: probe.depthM,
+      family: probe.family,
+      lagAcc,
+    };
+    const estimated = estimate(models, input);
+    return {
+      result: estimated,
+      flags: reliabilityFlags(input, estimated.cqr, models, familyPoints),
+    };
+  }, [models, familyPoints, probe, lagAcc]);
   return { probe, lagAcc, result, flags };
 }
 
@@ -90,10 +101,10 @@ function Slider({
   );
 }
 
-const set = (changes: Partial<ProbeSettings>) => patch("probe", changes);
+const updateProbe = (changes: Partial<ProbeSettings>) => patch("probe", changes);
 
 export function ProbeControls() {
-  const { probe, lagAcc } = useProbe();
+  const { probe, lagAcc } = useProbeLocation();
   return (
     <>
       <Panel title="Pick an ocean location">
@@ -104,7 +115,7 @@ export function ProbeControls() {
               key={preset.name}
               type="button"
               onClick={() => {
-                set({ lat: preset.lat, lon: preset.lon });
+                updateProbe({ lat: preset.lat, lon: preset.lon });
                 flyTo({ lat: preset.lat, lon: preset.lon, distance: 2.5 });
               }}
               className="rounded-lg bg-slate-900/60 px-2.5 py-1.5 text-left text-xs text-slate-200 ring-1 ring-white/5 hover:bg-amber-400/10 hover:ring-amber-300/30"
@@ -130,7 +141,7 @@ export function ProbeControls() {
             label="Sampler family"
             options={FAMILIES.map((value) => ({ value, label: value }))}
             value={probe.family}
-            onChange={(family) => set({ family })}
+            onChange={(family) => updateProbe({ family })}
           />
           <div>
             <Slider
@@ -140,14 +151,14 @@ export function ProbeControls() {
               min={MESH_RANGE.min}
               max={MESH_RANGE.max}
               step={0.005}
-              onChange={(value) => set({ meshMm: 10 ** value })}
+              onChange={(value) => updateProbe({ meshMm: 10 ** value })}
             />
             <div className="mt-1 flex gap-1">
               {MESH_TICKS.map((mesh) => (
                 <button
                   key={mesh}
                   type="button"
-                  onClick={() => set({ meshMm: mesh })}
+                  onClick={() => updateProbe({ meshMm: mesh })}
                   className="flex-1 rounded-md bg-slate-900/60 py-1 text-[10px] text-slate-300 ring-1 ring-white/5 hover:text-slate-50"
                 >
                   {mesh} mm{mesh === 0.335 ? ", manta" : ""}
@@ -162,7 +173,7 @@ export function ProbeControls() {
             min={0}
             max={50}
             step={0.5}
-            onChange={(depthM) => set({ depthM })}
+            onChange={(depthM) => updateProbe({ depthM })}
           />
           <Slider
             label="Year"
@@ -171,7 +182,7 @@ export function ProbeControls() {
             min={YEARS.min}
             max={YEARS.max}
             step={1}
-            onChange={(year) => set({ year })}
+            onChange={(year) => updateProbe({ year })}
           />
           <Slider
             label="Month"
@@ -180,7 +191,7 @@ export function ProbeControls() {
             min={1}
             max={12}
             step={1}
-            onChange={(month) => set({ month })}
+            onChange={(month) => updateProbe({ month })}
           />
         </div>
       </Panel>
@@ -217,7 +228,7 @@ const FLAG_LABELS: Record<FlagKey, (flags: ReliabilityFlags) => string> = {
   meshOutsideRange: () => "Mesh outside the NCEI training range",
   farFromFamily: (flags) =>
     `${Number.isFinite(flags.nearestFamilyKm) ? count(Math.round(flags.nearestFamilyKm)) : "No"} km to the nearest same-family NCEI sample, limit ${FAR_FROM_FAMILY_KM} km`,
-  wideInterval: () => "Wide CQR interval, widest 25% of NCEI training rows",
+  wideInterval: () => "Wide CQR interval, widest 25% of out-of-fold NCEI intervals",
 };
 
 function ProtocolCaveat({ scores }: { scores: readonly ScoredModel[] }) {
@@ -234,7 +245,7 @@ function ProtocolCaveat({ scores }: { scores: readonly ScoredModel[] }) {
 
 export function ProbeContext() {
   const { models, benchmarks } = useDataset();
-  const { result, flags, probe, lagAcc } = useProbe();
+  const { result, flags, probe, lagAcc } = useProbeEstimate();
   const offset = models.preprocessing.offset;
   const { ncei, external } = benchmarks.intervals;
   return (

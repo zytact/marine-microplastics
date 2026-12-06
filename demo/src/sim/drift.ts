@@ -71,7 +71,7 @@ export class DriftSimulation {
   private random: Random;
   private readonly grid: DriftGrid;
   private readonly count: number;
-  private readonly seed: number;
+  private seed: number;
 
   constructor(grid: DriftGrid, count: number = DRIFT.particles, seed: number = DRIFT.seed) {
     this.grid = grid;
@@ -88,6 +88,11 @@ export class DriftSimulation {
     this.previous = copyOf(this.particles);
     this.step = 0;
     this.version += 1;
+  }
+
+  reseed(): void {
+    this.seed += 1;
+    this.reset();
   }
 
   seek(target: number): void {

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { FOCUS_CHIPS, focusIndices, isUnitFixAffected } from "../audit/focus.ts";
 import { ARCHIVE_COLORS, CONCENTRATION_RAMP, FAMILY_COLORS } from "../color/ramps.ts";
-import { archiveOf, categoryName, familyOf } from "../data/load.ts";
+import { archiveOf, categoryName, familyOf, sampleLatLon } from "../data/load.ts";
 import { useDataset } from "../data/runtime.ts";
 import { ARCHIVES, FAMILIES, type Samples } from "../data/schema.ts";
 import { latLonFromVector, vectorFromLatLon } from "../globe/coords.ts";
@@ -39,8 +39,7 @@ function focusOn(samples: Samples, focus: FocusId): void {
     return;
   }
   const centroid = focusIndices(samples, focus).reduce(
-    (sum, index) =>
-      sum.add(vectorFromLatLon({ lat: samples.lat[index] ?? 0, lon: samples.lon[index] ?? 0 }, 1)),
+    (sum, index) => sum.add(vectorFromLatLon(sampleLatLon(samples, index), 1)),
     vectorFromLatLon({ lat: 0, lon: 0 }, 0),
   );
   flyTo({ ...latLonFromVector(centroid), distance: 2.6 });
@@ -176,7 +175,7 @@ function Inspector({ index }: { index: number }) {
   const mesh = samples.mesh[index];
   const depth = samples.depth[index];
   const rows: readonly [string, string][] = [
-    ["Location", formatLatLon({ lat: samples.lat[index] ?? 0, lon: samples.lon[index] ?? 0 })],
+    ["Location", formatLatLon(sampleLatLon(samples, index))],
     ["Year", String(samples.year[index] ?? "")],
     ["Archive", archiveOf(samples, index) ?? ""],
     ["Organization", categoryName(samples.organization, index) ?? ""],

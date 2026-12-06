@@ -95,7 +95,6 @@ export type Models = typeof ModelsSchema.infer;
 const unitFixScores = type({
   baselineR2: "number",
   constrainedR2: "number",
-  physicsR2: "number",
   baselineMae: "number",
   yVariance: "number",
 });

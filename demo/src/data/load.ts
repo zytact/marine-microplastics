@@ -10,6 +10,7 @@ import {
   type Samples,
 } from "./schema.ts";
 import type { FamilyPoints } from "../audit/flags.ts";
+import type { LatLon } from "../geo.ts";
 import { parseDriftGrid, type DriftGrid } from "../sim/grid.ts";
 
 export interface Dataset {
@@ -50,6 +51,10 @@ export function familyOf(samples: Samples, index: number): Family | undefined {
 
 export function categoryName(column: Samples["study"], index: number): string | undefined {
   return column.names[column.codes[index] ?? -1];
+}
+
+export function sampleLatLon(samples: Samples, index: number): LatLon {
+  return { lat: samples.lat[index] ?? 0, lon: samples.lon[index] ?? 0 };
 }
 
 function nceiFamilyPoints(samples: Samples): FamilyPoints {
