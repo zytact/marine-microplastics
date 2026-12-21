@@ -1,50 +1,17 @@
-# Ocean audit workbench
+# Pelagic
 
-A static 3D workbench for presenting the microplastic transfer audit. It runs the project's five-year Lagrangian drift on the 1° NOAA drifter field, plots every NCEI and external sample, contrasts random and study-grouped splits, and evaluates the real LightGBM models in the browser. There is no backend at runtime.
+From the repository root, run `pnpm -C demo install` and then `pnpm -C demo dev`, and open the local URL. For the offline demo, run `pnpm -C demo build` and then `pnpm -C demo preview`. All fonts, models and observations are local.
 
-## Run it
+Select a dot on the globe or advance through the examples.
 
-Generate the data once from the repository root. The script imports `core.py`, `experiments.py` and `external.py`, fits the exported models on all 16,988 NCEI samples and writes `demo/public/data/` (gitignored, about 4.6 MB).
+Run prediction evaluates all three LightGBM ensembles in the browser. The animation slows down the first Physics tree and shows the combined estimate as more trees contribute. Pause to discuss a decision or skip to the result. Drag the slider after the run to inspect any Physics tree. Reveal measurement compares each estimate with the NOAA observation in pieces per cubic metre. Each error label gives the difference as a percentage of the measurement.
 
-```sh
-.venv/bin/python demo/scripts/export_data.py
-```
+Each tree selects one leaf. Its value contributes to the log₁₀ concentration. The Physics model adds a drift term for surface nets. The app converts the sum back to pieces per cubic metre. Displayed thresholds and values are rounded.
 
-Then, inside `demo/`:
+## Data
 
-```sh
-pnpm install
-pnpm dev
-```
+From the repository root, run `uv run python -m demo.export` to refresh the samples and five model bundles. The export prepares model inputs, including the drift field, log transforms, training medians and method indicators. It uses the first five-fold study assignment from the report. Each sample points to the models trained without its entire study. IDs are one-based row numbers in the project's ocean-water data. The opening sample is 15545. The example set contains 316 observations with recorded depth. All three estimates are within a factor of two of the measurement. Physics has the smallest absolute percentage error after rounding to one decimal place, excluding ties. This deliberately excludes large errors and is unsuitable for estimating accuracy.
 
-`pnpm build` writes a static site to `dist/` that works offline.
+Run `uv run python -m demo.currents` to rebuild the globe layer. The moving lines illustrate advection using the project’s current grid. The orange layer uses the project's simulated log accumulation field. The textures use recolored public-domain Natural Earth II relief.
 
-## Checks
-
-```sh
-pnpm typecheck
-pnpm check
-pnpm test
-pnpm build
-```
-
-`pnpm test` compares the TypeScript tree evaluator with 12 Python LightGBM predictions (tolerance 1e-5), and covers particle advection, haversine distance and the reliability flags.
-
-## Keyboard
-
-The header buttons show their shortcut in a tooltip.
-
-| Key    | Action                                      |
-| ------ | ------------------------------------------- |
-| 1 to 4 | Switch mode                                 |
-| Space  | Play or pause the drift                     |
-| P      | Presentation mode, hides the inspector rail |
-| R      | Reset the camera                            |
-| A      | Toggle auto-rotation                        |
-| Esc    | Close the sample inspector                  |
-
-## What the browser simulation reproduces
-
-The drift step matches `core.lagrangian_accumulation_field()`: 5-day steps, 0.15° Gaussian diffusion, longitude wrap, latitude clamp, and particles that would enter land keep their previous position. The browser uses its own seeded random generator, so particle paths differ from the Python run. The accumulation overlay is the exact field the models use.
-
-The uncertainty probe reads `lag_acc` from the nearest ocean cell, as `core.with_features()` does. The ensemble band uses the median audited ensemble half-width from `artifacts/audit_intervals.csv`, not a live ensemble. The wide-interval flag compares against the 75th percentile of out-of-fold study-grouped CQR widths over NCEI.
+Model scores come from the censored models table in the semester report. They average ten study assignments. The demo covers concentration conditional on detection and does not evaluate the detection classifier.
