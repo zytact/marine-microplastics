@@ -48,3 +48,16 @@ output should match.
 .venv/bin/python paper/figures.py
 cd paper && tectonic -X compile main.tex
 ```
+
+## Demo
+
+`demo/` is Pelagic, a web app that runs the three concentration models from the report on real NCEI
+samples in the browser. It needs Node and pnpm. Run these from the repository root.
+
+```sh
+pnpm -C demo install
+pnpm -C demo dev
+```
+
+Open the printed local URL. For an offline copy, run `pnpm -C demo build` and then `pnpm -C demo preview`.
+`demo/README.md` explains what the app shows and how to rebuild its data.
