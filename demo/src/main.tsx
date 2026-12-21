@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
   ArrowRight,
+  Compass,
+  Crosshair,
   ChartNoAxesColumn,
   ChevronLeft,
   ChevronRight,
@@ -104,7 +106,11 @@ function ModelScores() {
   );
 }
 
-function Header() {
+type View = "predict" | "explore";
+const Explore = lazy(() => import("./explore/Explore"));
+const viewFromHash = (): View => (location.hash.startsWith("#explore") ? "explore" : "predict");
+
+function Header({ view, setView }: { view: View; setView: (view: View) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
   useEffect(() => {
@@ -131,6 +137,16 @@ function Header() {
         Pelagic
       </div>
       <span className="subtitle">Microplastic concentration</span>
+      <div className="views" role="tablist" aria-label="View">
+        <button role="tab" aria-selected={view === "predict"} onClick={() => setView("predict")}>
+          <Crosshair size={15} />
+          Predict
+        </button>
+        <button role="tab" aria-selected={view === "explore"} onClick={() => setView("explore")}>
+          <Compass size={15} />
+          Explore
+        </button>
+      </div>
       <nav>
         <button onClick={() => dialog.current?.showModal()}>
           <ChartNoAxesColumn size={17} />
@@ -209,9 +225,7 @@ function App({
   }
   const Action = running ? SkipForward : revealed ? ArrowRight : finished ? Eye : Play;
   return (
-    <div>
-      <Header />
-      <main className={result ? "started" : "ready"}>
+    <main className={result ? "started" : "ready"}>
         <Trace
           bundle={bundle}
           samples={samples}
@@ -313,7 +327,35 @@ function App({
             </button>
           </section>
         </aside>
-      </main>
+    </main>
+  );
+}
+
+function Shell(props: { samples: Sample[]; bundles: Bundle[]; field: Float32Array }) {
+  const [view, setView] = useState<View>(viewFromHash);
+  useEffect(() => {
+    const update = () => setView(viewFromHash());
+    addEventListener("hashchange", update);
+    return () => removeEventListener("hashchange", update);
+  }, []);
+  return (
+    <div>
+      <Header
+        view={view}
+        setView={(next) => {
+          history.replaceState(null, "", next === "explore" ? "#explore" : location.pathname);
+          setView(next);
+          window.scrollTo(0, 0);
+        }}
+      />
+      <div hidden={view !== "predict"}>
+        <App {...props} />
+      </div>
+      {view === "explore" && (
+        <Suspense fallback={<p className="loading">Loading…</p>}>
+          <Explore field={props.field} />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -330,13 +372,13 @@ Promise.all([
   fetch("/currents.bin")
     .then((r) => r.arrayBuffer())
     .then((b) => {
-      if (b.byteLength !== 360 * 180 * 3 * 4) throw new Error("Invalid current grid");
+      if (b.byteLength !== 360 * 180 * 4 * 4) throw new Error("Invalid current grid");
       return new Float32Array(b);
     }),
   Promise.all(Array.from({ length: 5 }, (_, i) => read<Bundle>("/fold-" + i + ".json"))),
 ])
   .then(([samples, field, bundles]) =>
-    root.render(<App samples={samples} field={field} bundles={bundles} />),
+    root.render(<Shell samples={samples} field={field} bundles={bundles} />),
   )
   .catch(() =>
     root.render(<p className="loading">Couldn’t load samples and models. Reload to try again.</p>),

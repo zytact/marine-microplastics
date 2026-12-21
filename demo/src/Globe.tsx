@@ -2,51 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { LocateFixed, Minus, Plus, Waves } from "lucide-react";
 import type { Sample } from "./model";
-
-const rad = Math.PI / 180;
-function point(lat: number, lon: number, r = 1) {
-  return new T.Vector3().setFromSphericalCoords(r, (90 - lat) * rad, (90 + lon) * rad);
-}
-
-function streamlines(field: Float32Array) {
-  const positions: number[] = [],
-    phases: number[] = [];
-  const day = 86400 / 6371000 / rad;
-  for (let start = 0; start < field.length / 3; start += 5) {
-    const cell = start + Math.floor(((start * 0.618034) % 1) * 5);
-    let y = Math.floor(cell / 360),
-      x = cell % 360;
-    let from = point(y - 89.5, x - 179.5, 1.002);
-    for (let step = 0; step < 12; step++) {
-      const i = 3 * (Math.round(y) * 360 + ((Math.round(x) + 360) % 360));
-      const u = field[i],
-        v = field[i + 1];
-      if (!u && !v) break;
-      x += (2 * day * u) / Math.max(0.16, Math.cos((y - 89.5) * rad));
-      y += 2 * day * v;
-      const to = point(y - 89.5, x - 179.5, 1.002);
-      positions.push(from.x, from.y, from.z, to.x, to.y, to.z);
-      const phase = (start * 0.618034) % 1;
-      phases.push(phase + step / 12, phase + (step + 1) / 12);
-      from = to;
-    }
-  }
-  const geometry = new T.BufferGeometry();
-  geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("phase", new T.Float32BufferAttribute(phases, 1));
-  return new T.LineSegments(
-    geometry,
-    new T.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: { time: { value: 0 } },
-      vertexShader: `attribute float phase; varying float t;
- void main(){ t=phase; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader: `uniform float time; varying float t;
- void main(){float a=fract(t-time);gl_FragColor=vec4(.025,.31,.54,.77*pow(a,2.)+.07);}`,
-    }),
-  );
-}
+import { point, rad, streamlines, stride } from "./geo";
 
 function mount(
   host: HTMLDivElement,
@@ -67,7 +23,7 @@ function mount(
   });
   texture.anisotropy = 4;
   const density = new Uint8Array(360 * 180);
-  for (let i = 0; i < density.length; i++) density[i] = Math.min(255, field[3 * i + 2] * 80);
+  for (let i = 0; i < density.length; i++) density[i] = Math.min(255, field[stride * i + 2] * 80);
   const heat = new T.DataTexture(density, 360, 180, T.RedFormat);
   heat.magFilter = T.LinearFilter;
   heat.minFilter = T.LinearFilter;
