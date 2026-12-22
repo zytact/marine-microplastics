@@ -1069,3 +1069,34 @@ dialog.scores {
     font-size: 18px;
   }
 }
+.views {
+  display: flex;
+  align-self: stretch;
+  gap: 20px;
+  margin-left: 22px;
+  font-size: 13px;
+}
+.views button {
+  padding: 0 1px;
+  gap: 6px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+.views button:hover {
+  background: none;
+  color: var(--ink);
+}
+.views [aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+@media (max-width: 540px) {
+  .views {
+    margin-left: 4px;
+  }
+  .views svg {
+    display: none;
+  }
+}
