@@ -309,16 +309,21 @@ class LevelModel(NamedTuple):
 
 
 TOBIT = "Tobit LightGBM, Within-Between Physics"
+TWO_PART_PHYSICS = "Two-part, Within-Between Physics"
 LEVEL_MODELS = {
     "Baseline LightGBM, zeros at -3": LevelModel(predict_baseline, FEATURES, keeps_zeros=True),
     "Two-part, baseline LightGBM": LevelModel(predict_baseline, FEATURES, keeps_zeros=False),
     "Two-part, constrained protocol": LevelModel(predict_constrained_protocol, PROTOCOL_FEATURES, keeps_zeros=False),
-    "Two-part, Within-Between Physics": LevelModel(predict_within_between_physics, PROTOCOL_FEATURES, keeps_zeros=False),
+    TWO_PART_PHYSICS: LevelModel(predict_within_between_physics, PROTOCOL_FEATURES, keeps_zeros=False),
 }
 CENSORED_MODELS = [*LEVEL_MODELS, TOBIT]
 
 
 SIGMA_GRID = np.round(np.arange(0.3, 2.51, 0.05), 2)
+
+
+def detected_rows(df: pd.DataFrame) -> pd.DataFrame:
+    return df[df.conc > 0].assign(y=lambda rows: np.log10(rows.conc))
 
 
 def censored_fold(name: str, train: pd.DataFrame, test: pd.DataFrame) -> dict[str, np.ndarray]:
@@ -345,7 +350,7 @@ def censored_fold(name: str, train: pd.DataFrame, test: pd.DataFrame) -> dict[st
         return mixed_scores(tobit_detection(f, lod_te, sigma), tobit_level(f, lod_te, sigma), z_te, pos_te, level_sigma)
 
     model = LEVEL_MODELS[name]
-    fit_rows = train if model.keeps_zeros else train[train.conc > 0].assign(y=lambda t: np.log10(t.conc))
+    fit_rows = train if model.keeps_zeros else detected_rows(train)
     level_oof = out_of_fold(fit_rows, list(GroupKFold(4).split(fit_rows, groups=fit_rows.study)), model.predict)
     level_sigma = positive_rmse(fit_rows, level_oof)
 
@@ -389,6 +394,7 @@ def block4_censored(df: pd.DataFrame) -> pd.DataFrame:
 def block5_sensitivity(df: pd.DataFrame) -> pd.DataFrame:
     models = {
         BASELINE: predict_baseline,
+        SHALLOW: MODELS[SHALLOW],
         "LightGBM, protocol only": predict_protocol_only,
         "LightGBM, location and time only": predict_location_time_only,
         CONSTRAINED: predict_constrained_protocol,
@@ -423,13 +429,19 @@ def block6_study_bootstrap(df: pd.DataFrame, draws: int = 1000) -> pd.DataFrame:
     fold_sets = repeated_folds(df)
     names = sorted({name for pair in BOOTSTRAP_PAIRS for name in pair})
     preds = {name: oof_predictions(df, fold_sets, MODELS[name]) for name in names}
+    res = study_bootstrap(df, preds, BOOTSTRAP_PAIRS, draws)
+    res.to_csv(ARTIFACTS / "v2_study_bootstrap.csv", index=False)
+    return res
+
+
+def study_bootstrap(df: pd.DataFrame, preds: dict[str, list[np.ndarray]], pairs: list[tuple[str, str]], draws: int) -> pd.DataFrame:
     y = df.y.to_numpy()
     members = list(df.groupby("study").indices.values())
 
     def deltas(rows: np.ndarray, groups: pd.Series) -> dict[tuple[str, str, str], float]:
-        scores = {name: [score(y[rows], p[rows], groups) for p in preds[name]] for name in names}
+        scores = {name: [score(y[rows], p[rows], groups) for p in estimates] for name, estimates in preds.items()}
         return {(a, b, m): float(np.mean([sa[m] - sb[m] for sa, sb in zip(scores[a], scores[b], strict=True)]))
-                for a, b in BOOTSTRAP_PAIRS for m in BOOTSTRAP_METRICS}
+                for a, b in pairs for m in BOOTSTRAP_METRICS}
 
     observed = deltas(np.arange(len(df)), df.study)
     rng = np.random.default_rng(SEED)
@@ -446,8 +458,46 @@ def block6_study_bootstrap(df: pd.DataFrame, draws: int = 1000) -> pd.DataFrame:
          "share_positive": (boot[a, b, m] > 0).mean()}
         for a, b, m in observed
     ])
-    res.to_csv(ARTIFACTS / "v2_study_bootstrap.csv", index=False)
     return res
+
+
+def family_mean(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+    means = detected_rows(train).groupby("method_family").y.mean()
+    return test.method_family.map(means).to_numpy(dtype=float)
+
+
+def predict_level(train: pd.DataFrame, test: pd.DataFrame, model: LevelModel) -> np.ndarray:
+    return model.predict(train if model.keeps_zeros else detected_rows(train), test)
+
+
+def block7_detected_robustness(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    rows = []
+    for label, sub in sensitivity_subsets(df).items():
+        folds = repeated_folds(sub)
+        detected = detected_rows(sub)
+        mask = (sub.conc > 0).to_numpy()
+        predictions = {
+            name: [p[mask] for p in oof_predictions(sub, folds, partial(predict_level, model=model))]
+            for name, model in LEVEL_MODELS.items()
+        }
+        groups = {"All": np.arange(len(detected))}
+        if label == "Full dataset":
+            groups.update(detected.groupby("method_family").indices)
+            pairs = [(TWO_PART_PHYSICS, name) for name in predictions if name != TWO_PART_PHYSICS]
+            ci = study_bootstrap(detected, predictions, pairs, 1000)
+            predictions["Sampler family mean"] = [p[mask] for p in oof_predictions(sub, folds, family_mean)]
+
+        for family, indices in groups.items():
+            sample = detected.iloc[indices]
+            for name, estimates in predictions.items():
+                scores = [score(sample.y.to_numpy(), p[indices], sample.study) for p in estimates]
+                rows.append({"subset": label, "family": family, "n": len(sample), "model": name,
+                             **pd.DataFrame(scores).mean().to_dict()})
+
+    res = pd.DataFrame(rows)
+    res.to_csv(ARTIFACTS / "v2_detected_robustness.csv", index=False)
+    ci.to_csv(ARTIFACTS / "v2_detected_bootstrap.csv", index=False)
+    return res, ci
 
 
 def main() -> None:
@@ -461,6 +511,7 @@ def main() -> None:
         ("CENSORED", block4_censored),
         ("SENSITIVITY", block5_sensitivity),
         ("STUDY BOOTSTRAP", block6_study_bootstrap),
+        ("DETECTED ROBUSTNESS", block7_detected_robustness),
     ]
     for title, block in blocks:
         print(f"\n=== {title} ===")
