@@ -1,0 +1,127 @@
+\chapter{IMPLEMENTATION}
+
+\section{Development Environment}
+
+Table~\ref{tab:tools} lists the Python packages used for the experiments and the tools used to build Pelagic.
+
+\begin{table}[!htbp]
+\centering
+\caption{Development environment}\label{tab:tools}
+\small
+\begin{tabular}{@{}p{4.7cm}p{8.7cm}@{}}
+\toprule
+Task & Tools\\
+\midrule
+Data preparation & Python 3.12.16, NumPy 2.5.3, pandas 3.0.6, and pyshp 3.1.6\\
+Training and validation & LightGBM 4.7.0, XGBoost 3.4.1, CatBoost 1.2.10, and scikit-learn 1.9.1\\
+External data files & h5py 3.16.0 and openpyxl 3.1.5\\
+Statistical analysis & SciPy 1.18.1 and statsmodels 0.15.0\\
+Report figures & Matplotlib 3.11.2\\
+Browser application & TypeScript and React\\
+Globe and particle motion & Three.js and a web worker for the drift calculation\\
+Build and testing & Vite, pnpm and Vitest\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data Processing}
+
+Pelagic displays mesh size in micrometers, while the trees use the base-ten logarithm of the opening in millimeters. For a 330~$\mu$m mesh, Python prepares $\log_{10}(0.330)$ before export. This keeps the browser inputs consistent with training.
+
+Python assigns each study to a fold. Pelagic reads the fold number to load trees trained without that study. The trees receive neither the study identifier nor the measured concentration.
+
+\section{Model Training}
+
+With the settings in Table~\ref{tab:settings}, we set aside one group of studies and train on the other four. We repeat this step until each sample has one prediction from a model trained without its study. We then pool the predictions and calculate the scores. The reported study-grouped results average ten such assignments.
+
+\begin{table}[!htbp]
+\centering
+\caption[LightGBM training settings]{LightGBM training settings. All models use a learning rate of 0.05. The baseline allows 31 leaves per tree and the other models allow seven.}\label{tab:settings}
+\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Model & Trees & Max. depth & Min. per leaf & Loss\\
+\midrule
+Baseline & 500 & Unlimited & 20 & Squared error\\
+Constrained protocol & 150 & 3 & 30 & Huber\\
+Interaction-constrained & 200 & 3 & 50 & Huber\\
+Within-Between Physics & 150 & 3 & 30 & Huber\\
+Two-part classifier & 150 & 3 & 30 & Binary log-loss\\
+Two-part Physics regressor & 150 & 3 & 30 & Huber\\
+Tobit & 150 & 3 & 30 & Censored likelihood\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Model Export and Inference}
+
+Figure~\ref{fig:predict} shows how Pelagic uses the five files we export from the first study assignment. Each file stores the split features, thresholds and leaf values for the baseline, constrained protocol and Within-Between Physics models.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\node[inbox=3.2cm] (x) at (0,0) {Select sample and read its fold};
+\node[mbox=3.8cm] (m) at (4.7,0) {Load the three fitted models for that fold};
+\node[mbox=3.6cm] (t) at (9.5,0) {Follow one path through each tree};
+\node[rbox=3.6cm] (d) at (9.5,-1.9) {Sum leaf values and apply any drift term};
+\node[obox=3.8cm] (y) at (4.7,-1.9) {Convert to pieces/m$^3$};
+\node[obox=3.2cm] (z) at (0,-1.9) {Reveal the survey measurement};
+\draw[flow] (x) -- (m);
+\draw[flow] (m) -- (t);
+\draw[flow] (t) -- (d);
+\draw[flow] (d) -- (y);
+\draw[flow] (y) -- (z);
+\end{tikzpicture}
+\caption[Prediction workflow in Pelagic]{Prediction workflow for a recorded sample. The measurement enters only in the final comparison.}\label{fig:predict}
+\end{figure}
+
+All three models in the prediction view learn $z=\log_{10}c$ from samples with recorded detections. Pelagic displays $10^{\hat z}$ pieces/m$^3$. Here, the baseline is the all-feature regressor fitted to positive samples. The all-sample baseline in Chapter~6 includes zeros and uses $y=\log_{10}(c+10^{-3})$.
+
+The Explore tab uses two other files. The model lab runs the fitted trees in \texttt{twopart.json} whenever an input changes. The sample audit reads predictions that Python has already calculated for held-out studies from \texttt{audit.json}.
+
+\newcommand{\pelagicshot}[4][0.30]{
+\par\noindent\begin{minipage}{\linewidth}
+\captionsetup{type=figure,font=small,skip=3pt}
+\centering
+\includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{pelagic-#2.png}
+\caption[#3]{#4}\label{fig:pelagic-#2}
+\end{minipage}\par\smallskip}
+
+\clearpage
+\section{Interactive Model Exploration}
+
+
+Figure~\ref{fig:pelagic-globe} shows an Atlantic station sampled in June 2024. The survey used a surface net with a 330~$\mu$m mesh.
+
+\pelagicshot{globe}{Selecting an Atlantic sample}{The selected station and its sampling conditions. Pelagic hides the measured concentration until the reader asks to see it.}
+
+\textbf{Following a decision tree.} In Figure~\ref{fig:pelagic-tree}, the mesh opening falls below the 334~$\mu$m threshold. The tree takes the yes branch and checks the sampler and depth.
+
+\pelagicshot[0.33]{tree}{Following the first Physics tree}{The blue path shows the decisions for this sample. The slider lets the reader inspect another tree.}
+
+\clearpage
+\textbf{Comparing the predictions.} The survey recorded 0.3241 pieces/m$^3$ (Figure~\ref{fig:pelagic-result}). The baseline predicted 0.623, constrained protocol 0.2308 and Within-Between Physics 0.3114. We use the full study splits to assess accuracy across surveys.
+
+\pelagicshot[0.34]{result}{Comparing estimates with the measurement}{The three estimates after the reader reveals the measurement. The line below the globe tracks the Physics estimate as the trees contribute.}
+
+\textbf{Exploring ocean drift.} Pelagic starts with 30,000 particles (Figure~\ref{fig:pelagic-drift}). The reference run in Python used 80,000 to compute the drift field. Both move particles in five-day steps. In the paired experiment, the reader can halve the current speed on one globe while keeping the starting positions and random seed the same.
+
+\pelagicshot[0.29]{drift}{Ocean drift simulation}{Particles at the start of the simulation. The controls let the reader focus on a gyre or compare particle locations with the density field.}
+
+\clearpage
+\textbf{Changing the sampling protocol.} The model lab (Figure~\ref{fig:pelagic-lab}) uses a two-part model fitted to all NCEI samples. At a fixed location, the reader can change the sampler, mesh opening or depth and see how each estimate changes. Only surface nets receive a drift adjustment.
+
+\pelagicshot[0.51]{lab}{Two-part predictions in the model lab}{The model estimates a 55.8\% chance of detection and a concentration of 0.03461 pieces/m$^3$ if particles are detected.}
+
+Moving the net to another location without changing the protocol leaves the detection probability unchanged. The concentration estimate can still change with local drift.
+
+The \emph{Explain the estimate} option compares the selected protocol with a surface net of 0.335~mm mesh at zero depth. Pelagic averages the change in log concentration from each input over all six orders of changing sampler family, mesh size, and depth. These Shapley values explain one prediction relative to that reference. Pelagic shows drift separately.
+
+\clearpage
+\textbf{Checking a recorded sample.} The audit covers all 16,988 samples and uses the first study-grouped assignment. In Figure~\ref{fig:pelagic-audit}, the survey found particles, but the classifier assigned a detection probability of 39.6\%. The concentration estimate remains visible even though the probability falls below 50\%.
+
+\pelagicshot[0.51]{audit}{Inspecting a held-out sample}{The survey measured 0.07344 pieces/m$^3$. The two-part model estimated 0.01936 pieces/m$^3$ conditional on detection.}
+
+\section{Deployment}
+
+Vite bundles Pelagic for a local web server. The models, observations, current grid, maps and fonts load from that server, so Pelagic can run offline. We check the two-part model in the browser against detection probabilities and log concentrations calculated in Python.

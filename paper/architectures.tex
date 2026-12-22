@@ -1,0 +1,84 @@
+\clearpage
+\section{Model Architectures}
+
+Figures~\ref{fig:basepath} to~\ref{fig:physics-path} follow a sample through three regressors. Each tree sends the sample to one leaf. LightGBM adds the leaf values to form a prediction on the log scale.
+
+\newcommand{\modelpath}[5]{
+\begin{center}
+\captionsetup{type=figure}
+\begin{tikzpicture}
+\node[inbox=3.6cm] (x) at (0,0) {#2};
+\node[mbox=4.3cm] (m) at (5,0) {#3};
+\node[obox=3.5cm] (y) at (10,0) {#4};
+\draw[flow] (x) -- (m);
+\draw[flow] (m) -- (y);
+\end{tikzpicture}
+\caption{#1}\label{fig:#5}
+\end{center}}
+
+\subsection{All-Sample Regression}
+
+\modelpath{Baseline LightGBM}{Location, date, and sampling protocol}{500 trees trained on all rows}{Predicted log concentration}{basepath}
+\modelpath{Constrained protocol}{Sampler family, mesh size and depth}{Shallow trees with a mesh constraint}{Predicted log concentration}{protocolpath}
+
+The baseline can use location and year to distinguish surveys. The constrained model sees only the sampling protocol. For the same sampler family and depth, increasing the mesh size cannot raise its prediction.
+
+\begin{center}
+\captionsetup{type=figure}
+\begin{tikzpicture}
+\node[inbox=3.2cm] (x) at (0,0) {Sampling protocol};
+\node[inbox=3.2cm] (a) at (0,-1.5) {Location and sampler};
+\node[mbox=4.6cm] (m) at (5,0) {Protocol trees fitted to drift-adjusted values};
+\node[rbox=4.6cm] (d) at (5,-1.5) {Surface net: $\beta a$\\Other samplers: zero};
+\node[obox=3cm] (y) at (10,-0.75) {Add the two terms on the log scale};
+\draw[flow] (x) -- (m);
+\draw[flow] (a) -- (d);
+\draw[flow] (m) -| (y.north);
+\draw[flow] (d) -| (y.south);
+\end{tikzpicture}
+\caption{Within-Between Physics}\label{fig:physics-path}
+\end{center}
+
+For a surface net, the model looks up the accumulation value $a$ at the sampling location. The coefficient $\beta$ comes from differences between stations within the same studies. Pumps and bottles receive no drift adjustment.
+
+\clearpage
+\subsection{Detection and Concentration}
+
+A zero count and a low positive count mean different things. The two-part model fits separate functions for detection and concentration (Figure~\ref{fig:branches}). The Tobit model uses one estimate and a detection limit for both (Figure~\ref{fig:tobit}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\node[inbox=3.1cm] (x) at (0,0) {Sampling protocol};
+\node[mbox=4.1cm] (c) at (5,0) {Classifier trained on all samples};
+\node[obox=3.5cm] (p) at (10,0) {Probability of detection};
+\node[mbox=4.1cm] (r) at (5,-2) {Physics regressor trained on detections};
+\node[inbox=3.1cm] (a) at (0,-2) {Surface-net drift};
+\node[obox=3.5cm] (z) at (10,-2) {Concentration if detected};
+\draw[flow] (x) -- (c);
+\draw[flow] (x.south) -- ++(0,-0.9) -| (r.north);
+\draw[flow] (a) -- (r);
+\draw[flow] (c) -- (p);
+\draw[flow] (r) -- (z);
+\end{tikzpicture}
+\caption[Two-part Physics model]{Two-part Physics model. Both branches run for each sample. Only the concentration estimate uses drift.}\label{fig:branches}
+\end{figure}
+
+For example, a detection probability of 0.40 falls below the classifier threshold of 0.5. The model still returns a concentration estimate. If the survey recorded particles, we include that estimate in the detected-only scores. The classifier receives a missed detection for the same sample.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\node[inbox=3.1cm] (x) at (0,0) {Protocol and surface-net drift};
+\node[mbox=3.8cm] (m) at (4.7,0) {Tobit trees estimate a latent level $f$};
+\node[rbox=3.8cm] (l) at (4.7,-1.7) {Detection limit $L$ and fitted spread $\sigma$};
+\node[obox=4cm] (p) at (10,0) {Probability that the level exceeds $L$};
+\node[obox=4cm] (z) at (10,-1.7) {Mean log level above $L$};
+\draw[flow] (x) -- (m);
+\draw[flow] (m) -- (p);
+\draw[flow] (l) -- (z);
+\draw[flow] (m.south east) -- (z.north west);
+\draw[flow] (l.north east) -- (p.south west);
+\end{tikzpicture}
+\caption[Tobit model]{The Tobit model uses the same fitted level, limit and spread for both outputs.}\label{fig:tobit}
+\end{figure}

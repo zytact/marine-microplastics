@@ -87,7 +87,7 @@
 \newcommand{\signature}[2]{%
   \begin{flushright}
     \textbf{#1}\\
-    \textit{(Roll no. #2)}\\
+    \textit{(Roll No. #2)}\\
     Branch: Information Technology\\
     Date: \rule{1in}{0.4pt}
   \end{flushright}}
@@ -152,9 +152,9 @@ We further declare that this report, or any substantial portion thereof, has not
 
 \begingroup
 \setlength{\parindent}{2.5em}
-This is to certify that \textbf{Gourab Adhikari} and \textbf{Arnab Chakraborty} bearing Roll Nos.\ 230102003 and 230102016 respectively, have carried out the project work ``\textit{\reporttitle}'' under my supervision and have compiled this report reflecting the candidates' work in the semester-long project. The candidates did this project full time during the whole semester under my supervision, and the analysis, results, and claims are all related to their studies and work during the semester.
+This is to certify that \textbf{Gourab Adhikari} and \textbf{Arnab Chakraborty} bearing Roll Nos.\ 230102003 and 230102016 respectively, have carried out the project work ``\textit{\reporttitle}'' under my supervision and have compiled this report reflecting the candidates' work in the semester-long project. The candidates worked on this project full time throughout the semester.
 
-I recommend submission of this project report as a part for partial fulfillment of the requirements for the degree of Bachelor of Technology in Information Technology of Gauhati University.
+I recommend submission of this project report in partial fulfillment of the requirements for the degree of Bachelor of Technology in Information Technology of Gauhati University.
 \endgroup
 
 \vspace{1in}
@@ -190,7 +190,7 @@ We would like to express our sincere gratitude to our project guide \textbf{Dr. 
 
 We are also grateful to the Head of Department and all the faculty members of the Department of Information Technology for their support and motivation.
 
-We extend our heartfelt thanks to the developers of the open-source tools and libraries we used, including LightGBM, XGBoost, CatBoost, scikit-learn, pandas, and Matplotlib, and to the AOMI, NOAA NCEI, the PANGAEA data publisher, and the authors of the subsurface compilation, through figshare, for making the data used in this project available.
+We thank the developers of LightGBM, XGBoost, CatBoost, scikit-learn, pandas, and Matplotlib. We also thank AOMI, NOAA NCEI, PANGAEA, and the authors who shared the subsurface compilation on Figshare for making the data available.
 
 Finally, we would like to thank our families and friends for their continuous support and encouragement throughout our academic journey.
 
@@ -212,12 +212,21 @@ Finally, we would like to thank our families and friends for their continuous su
 \thispagestyle{plain}
 \addcontentsline{toc}{chapter}{ABSTRACT}
 
-Machine learning studies of the NOAA NCEI Marine Microplastics database often report high accuracy under random cross-validation, but random splits put samples from the same cruise in both training and test sets. We audit what transfers to unseen studies, using 16,988 ocean-water samples from 72 NCEI studies and an external test of 3,044 samples from 39 survey groups that NCEI does not contain, drawn from the Atlas of Ocean Microplastics (AOMI), four PANGAEA datasets, and a published compilation of subsurface samples. Study identity explains 63.1\% of the variance in $\log_{10}$ concentration, and LightGBM falls from \Rsq{}~=~0.763 on random folds to 0.456 on unseen studies, averaged over ten study-grouped fold assignments. Two NCEI studies store concentrations $10^6$ too small, and with the archived values every tested model has a negative study-grouped \Rsq{}. After the correction, sampling protocol carries almost all of the transferable signal inside NCEI, mostly by separating fine-filter bulk-water samples from nets, while location and time alone score $-0.022$. On the 2,429 AOMI surface-net samples, no trained model beats a constant equal to the mean of NCEI's surface-net studies (mean absolute error 0.75, against 0.92 for all-feature LightGBM). The protocol-based models do worst (1.44 to 1.49), because among nets mesh size mostly identifies which large study used it. On 571 outside pump and bottle samples, 97\% of them pumps with 10 to 330~$\mu$m filters, models that see mesh size beat sampler-family constants and location and time alone (MAE 0.88 to 1.14 against 1.32 to 1.46 and 1.37). Which of those models does best depends on the sampling depth we assume where a source gives none. Ensemble spread covers 15.2\% of unseen-study samples at a nominal 90\% and 19.5\% of external samples. Study-grouped conformalized quantile regression covers 90.9\% and 93.7\%, with intervals that span a factor of 84 to 174 on either side of their center. We also report fixes that raise scores inside NCEI: shallow monotonic protocol trees (\Rsq{}~=~0.543), a within-study drift term (0.552), and a two-part model for non-detects (\Rsq{}~=~0.815 on detected samples, mostly from modeling zeros separately). A bootstrap over studies separates neither the constraint nor the drift-term \Rsq{} gain from zero, both gains vanish when the disputed studies are removed, and the constrained models fail the external surface-net test.
+We tested whether a model trained on past surveys could estimate marine microplastic concentrations in a new survey. Our two-part model estimates the probability of detecting microplastics and the concentration if particles are detected. We used 16,988 ocean-water samples from 72 studies in the NOAA NCEI Marine Microplastics database. To keep samples from the same survey together, we assigned complete studies to folds and averaged the results over ten assignments.
+
+On samples with a recorded detection in held-out studies, the proposed model reached \Rsq{}~=~0.815 and a mean absolute error (MAE) of 0.633 on the $\log_{10}$ scale. Baseline LightGBM scored 0.493 and 0.980 on the same samples. Training the concentration model only on detected samples accounted for most of the gain, though differences between sampler families explain much of the pooled score. Within surface nets, \Rsq{} was 0.353, and for pumps and bulk water it was negative. The classifier had more difficulty predicting whether a sample would contain any detectable particles. Its accuracy was 62.1\%, compared with 70.8\% for always predicting a detection.
+
+How we split and prepare the data matters. On all samples, baseline LightGBM scored \Rsq{}~=~0.761 with random splits and 0.456 on unseen studies. We also found two studies with concentrations stored a million times too low. With the archived units, baseline LightGBM dropped to $-0.088$ on unseen studies, while shallow protocol trees with squared loss still reached 0.297.
+
+We tested a separate set of models on 3,044 samples from 39 survey groups outside NCEI. On surface nets, the average of the NCEI net studies beat every trained model we tested. On pump and bottle samples, models that used mesh size beat estimates based on sampler type alone. The two-part model still needs an external test.
 
 \textbf{Keywords:} Conformal prediction, cross-validation, distribution shift, external validation, gradient boosting, marine microplastics, sampling protocol.
 
 \clearpage
+\begingroup
+\setlength{\cftbeforechapskip}{6pt}
 \tableofcontents
+\endgroup
 \clearpage
 \addcontentsline{toc}{chapter}{LIST OF TABLES}
 \listoftables
@@ -227,35 +236,116 @@ Machine learning studies of the NOAA NCEI Marine Microplastics database often re
 
 \chapter{INTRODUCTION}
 
+\section{Background}
+
 Global compilations of marine microplastic measurements pool decades of shipboard surveys from dozens of research groups. The largest public compilation, the NOAA National Centers for Environmental Information (NCEI) Marine Microplastics database~\cite{ncei}, holds surveys that differ in sampler, mesh size, sampled volume, and laboratory protocol. A manta net with a 0.333~mm mesh typically reports 0.01 to 1 pieces/m$^3$. A Niskin bottle filtered through a membrane of a few micrometers reports 100 to 10,000 pieces/m$^3$, because particle counts rise steeply as the size cutoff falls~\cite{lindeque2020,tokai2021}. A single concentration column therefore mixes measurements that are not on the same physical scale.
 
-Recent studies train gradient-boosted trees and learned representations on these compilations to map ocean microplastic concentrations~\cite{zhen2023,amora2025,ali2026,chan2026,dalvi2026,narayanan2026}. Most report random $k$-fold scores. On NCEI data, a random split places neighboring stations from the same cruise on both sides of the split, so a model can score well by recognizing the cruise rather than by predicting a new one. A related failure across basins is documented in~\cite{dalvi2026}. Its XGBoost model reached \Rsq{}~=~0.651 on random folds and fell to between $-0.708$ and 0.166 when a whole ocean basin was held out. Uncertainty estimates share the weakness. Spread across an ensemble of seeds measures model variance, not the shift from one survey to the next, and its coverage on new surveys has not been tested.
+\section{Motivation}
 
-This report asks what a model trained on NCEI data can predict about a survey it has never seen. We make six contributions.
-\begin{enumerate}
-\item We measure the gap between random and study-grouped validation on 16,988 samples from 72 studies. Every study-grouped score is a mean over ten study-fold assignments, alongside organization-grouped, chronological, and strict leave-one-ocean-out splits.
-\item We document a $10^6$ unit error in two NCEI studies by comparing the archive with the concentrations their publications report, and we show that without the correction every tested model has a negative mean study-grouped \Rsq{}.
-\item Through feature ablation we show that location and time alone score below zero on unseen studies and that sampling protocol carries the signal that transfers inside NCEI, mostly through the contrast between bulk water and nets.
-\item We test every model on 3,044 samples from 39 survey groups that NCEI does not contain, from AOMI~\cite{aomi,isobe2021}, PANGAEA, and a published compilation of subsurface samples~\cite{zhao2025}. No trained model beats a constant on the surface-net surveys, while on the pump surveys models that see mesh size beat both constants and location and time.
-\item We show that ensemble-spread intervals cover fewer than one in five unseen-study samples, inside NCEI and outside it, and that study-grouped conformalized quantile regression (CQR)~\cite{romano2019} keeps close to nominal coverage in both.
-\item We report three fixes that raise scores inside NCEI (constrained protocol trees, a within-study drift term, and a two-part model for non-detects) and show where their gains break down or come from simpler causes.
-\end{enumerate}
+Recent studies train gradient-boosted trees and learned representations on these compilations to map ocean microplastic concentrations~\cite{zhen2023,amora2025,ali2026,chan2026,dalvi2026,narayanan2026}. Most report random $k$-fold scores. On NCEI data, a random split places neighboring stations from the same cruise on both sides of the split, so a model can score well by recognizing the cruise rather than by predicting a new one. A related failure across basins is documented in~\cite{dalvi2026}. The contrastive XGBoost model reached a mean \Rsq{} of 0.651 across five folds and fell to between $-0.708$ and 0.166 when a whole ocean basin was held out. The authors used the spread across ten runs to estimate uncertainty. They did not report how often these intervals contained the measured concentrations in new surveys.
+
+\section{Problem Statement}
+
+Given the location, date, and sampling method of a new survey, can we predict whether it will detect microplastics? If it does, how closely can we estimate the measured concentration? A model can appear accurate when nearby stations from the same survey occur in both training and test data. To answer both questions, we hold out entire studies.
+
+\section{Objectives}
+
+\begin{itemize}
+\item Measure how much model scores change when we hold out complete studies instead of individual samples.
+\item Check the concentration units against the original studies and measure how corrections affect the results.
+\item Separate the effects of sampling protocol, location, time and ocean currents on concentration estimates.
+\item Train and evaluate separate models for detection and concentration.
+\item Test how often prediction intervals contain the measurement and check selected models on independent surveys.
+\end{itemize}
+
+\section{Scope and Limitations}
+
+We estimate what a sampler would collect in ocean water at a given place and time. Even at the same station, a fine filter can retain particles that pass through a coarse net. Without the volume of water sampled, we cannot tell how much water a survey examined before reporting a zero. We evaluate the two-part model within NCEI and test selected all-sample models on independent surveys.
+
+\section{Organization of the Report}
+
+Chapter~2 reviews earlier work. Chapter~3 describes the data and unit corrections. Chapter~4 explains the models and evaluation methods. Chapter~5 explains how we train and export the models and how we built Pelagic, a browser application for inspecting individual predictions. Chapters~6 and~7 present the validation results and compare the proposed models. Chapter~8 discusses the limitations. Chapter~9 concludes the report and describes future work.
 
 \chapter{RELATED WORK}
 
 \section{Machine Learning for Ocean Microplastic Concentration}
 
-The study in~\cite{zhen2023} classified 1,169 global surface samples with random forest, GBDT, and XGBoost using 16 environmental and socio-economic predictors, reaching 0.719 accuracy and 0.914 ROC AUC on a random split. Amora~\cite{amora2025} reported \Rsq{}~=~0.972 on random splits using engineered regional concentration features. Narayanan~\cite{narayanan2026} classified about 20,000 NCEI records into five concentration tiers using coordinates, month, and SatCLIP geo-embeddings, and found inconsistent transfer across basins. The study in~\cite{hafiz2026} linked MODIS reflectance to NCEI labels. Its models trained on the Bay of Bengal and East China Sea scored \Rsq{} between $-0.35$ and $-0.04$ on the Mediterranean.
+Zhen et al.~\cite{zhen2023} classified 1,169 global surface samples with random forest, GBDT, and XGBoost using 16 environmental and socio-economic predictors, reaching 0.719 accuracy and 0.914 ROC AUC on a random split. Amora~\cite{amora2025} reported \Rsq{}~=~0.972 on random splits using engineered regional concentration features. Narayanan~\cite{narayanan2026} classified about 20,000 NCEI records into five concentration tiers using coordinates, month, and SatCLIP geo-embeddings, and found inconsistent transfer across basins. Hafiz et al.~\cite{hafiz2026} linked MODIS reflectance to NCEI labels. Their models trained on the Bay of Bengal and East China Sea scored \Rsq{} between $-0.35$ and $-0.04$ on the Mediterranean.
 
-The closest work~\cite{dalvi2026} combined contrastive representation learning with XGBoost on NCEI data plus Copernicus and GEBCO predictors. On a $\ln(c+1)$ target with random five-fold validation they report \Rsq{}~=~0.651 and MAE~=~0.619. Leaving out one ocean, \Rsq{} is 0.166 (Indian), 0.082 (Pacific), 0.010 (Atlantic), $-0.253$ (Arctic), and $-0.708$ (Southern). They quantify uncertainty as $\hat{y}\pm1.96\sigma$ over ten XGBoost runs without reporting empirical coverage.
+The closest work~\cite{dalvi2026} combined contrastive representation learning with XGBoost on NCEI data plus Copernicus and GEBCO predictors. Their Table~7 gives a mean five-fold \Rsq{} of 0.651. Their Table~5 reports the same \Rsq{} and an MAE of 0.619 for a split they describe as spatially separated. Leaving out one ocean, \Rsq{} is 0.166 (Indian), 0.082 (Pacific), 0.010 (Atlantic), $-0.253$ (Arctic), and $-0.708$ (Southern). They quantify uncertainty as $\hat{y}\pm1.96\sigma$ over ten XGBoost runs without reporting empirical coverage.
 
-Regional studies report lower errors on narrower targets. The study in~\cite{ali2026} predicted raw abundance at 346 Indian Ocean points (range 0 to 3.375, standard deviation 0.683) with \Rsq{}~=~0.861 and 93.3\% coverage at a nominal 90\% on a regional holdout. The study in~\cite{chan2026} fused AOMI observations~\cite{isobe2021} with ERA5 and Argo data in the West Pacific for 2018 to 2020 and reported \Rsq{} of 0.64, 0.76, and 0.87 for 2018, 2019, and 2020. Neither tests transfer across studies or sampling protocols.
+Ali et al.~\cite{ali2026} randomly assigned 104 of 346 Indian Ocean observations to a test set. Their gradient boosting regressor scored \Rsq{}~=~0.8609 and MAE~=~0.1177 on those samples. In a separate spatial holdout, their 90\% prediction intervals covered 93.27\% of measurements. Chan et al.~\cite{chan2026} combined AOMI observations~\cite{isobe2021} with ERA5 and Argo data in the West Pacific. They report test scores within each year and caution that the 2020 survey covered a smaller area. They describe concentrations on a log scale but do not specify the base, so we reproduce their MAE without converting it.
+
+\begin{table}[!htbp]
+\centering
+\caption[Concentration estimates in previous studies and this project]{Published concentration scores and our results. MAE uses the target scale in each row. Dalvi et al. give only the mean and standard deviation of the five-fold score.}
+\label{tab:literature}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lllcc@{}}
+\toprule
+Study & Data and target & Evaluation & \Rsq{} & MAE\\
+\midrule
+Ali et al.~\cite{ali2026} & Indian Ocean, raw & Random 30\% & 0.861 & 0.118\\
+Chan et al.~\cite{chan2026} & West Pacific, log & 2018 test & 0.638 & 1.004\\
+ & West Pacific, log & 2019 test & 0.767 & 0.761\\
+ & West Pacific, log & 2020 test & 0.876 & 0.645\\
+\midrule
+Dalvi et al.~\cite{dalvi2026} & NCEI, log scale & Five folds & 0.651 & --\\
+Dalvi et al.~\cite{dalvi2026} & NCEI, log scale & Spatial split & 0.651 & 0.619\\
+Our LightGBM & NCEI, $\ln(c+1)$ & Random folds & 0.815 & 0.368\\
+\midrule
+Our LightGBM & Detections, $\log_{10}$ & Unseen studies & 0.493 & 0.980\\
+Our two-part Physics & Detections, $\log_{10}$ & Unseen studies & 0.815 & 0.633\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two scores of 0.815 in Table~\ref{tab:literature} come from different tests. The first uses random folds and includes zeros. The second measures concentration only where a held-out study recorded particles. Only the last two rows use the same test samples and target.
 
 \section{Study-Level Leakage, Harmonization, and Censoring}
 
-Leakage across studies has been measured in related microplastic problems. The study in~\cite{khanam2026} found FTIR polymer classification macro-F1 falling from 0.972 on random splits to an equal-study, present-class macro-F1 of 0.672 under leave-one-study-out evaluation. Monreal Hern\'andez~\cite{monreal2026} reported a similar collapse for adsorption models, and the study in~\cite{mokeira2026} quantified geographic confounding in global soil microplastic prediction. Meyer and Pebesma~\cite{meyer2021} proposed restricting spatial models to their area of applicability, which motivates the out-of-support flags in Section~\ref{sec:flags}.
+Leakage across studies has been measured in related microplastic problems. Khanam et al.~\cite{khanam2026} found FTIR polymer classification macro-F1 falling from 0.972 on random splits to an equal-study, present-class macro-F1 of 0.672 under leave-one-study-out evaluation. Monreal Hern\'andez~\cite{monreal2026} reported a similar collapse for adsorption models, and Mokeira et al.~\cite{mokeira2026} quantified geographic confounding in global soil microplastic prediction. Meyer and Pebesma~\cite{meyer2021} proposed restricting spatial models to their area of applicability, which motivates the out-of-support flags in Section~\ref{sec:flags}.
 
-The method in~\cite{koelmans2020} rescales counts between size windows with a power law. The rescaling requires the lower and upper size limits of each measurement plus a compartment-specific exponent. NCEI does not record both limits consistently, so we model protocol directly instead. Three ideas from outside machine learning shape the fixes we test. Drifter-derived surface currents gather floating debris in subtropical convergence zones, where currents are slow~\cite{maximenko2012}. Helsel~\cite{helsel2012} describes methods for censored environmental measurements. A recorded zero alone does not show censoring, and the NCEI export does not separate true absence from non-detection, so we treat censoring as an assumption to test. Mundlak~\cite{mundlak1978} separated within-cluster slopes from between-cluster confounding in panel data.
+Koelmans et al.~\cite{koelmans2020} rescale counts between size windows with a power law. The rescaling requires the lower and upper size limits of each measurement plus a compartment-specific exponent. NCEI does not record both limits consistently, so we model protocol directly instead. Three ideas from outside machine learning shape the fixes we test. Drifter-derived surface currents gather floating debris in subtropical convergence zones, where currents are slow~\cite{maximenko2012}. Helsel~\cite{helsel2012} describes methods for censored environmental measurements. A recorded zero alone does not show censoring, and the NCEI export does not separate true absence from non-detection, so we treat censoring as an assumption to test. Mundlak~\cite{mundlak1978} separated within-cluster slopes from between-cluster confounding in panel data.
+
+\clearpage
+\section{Comparison of Research Contributions}
+
+Holding out an ocean tests a change in location. Holding out a study keeps all its stations out of training, even if the survey crossed several oceans. We ran both tests.
+
+\begin{table}[!htbp]
+\centering
+\caption[Research contributions across four studies]{Methods reported in the three papers and in this project. A check mark means the paper describes the method. NR means we found no report of it in the paper.}
+\label{tab:contributions}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{6.2cm}cccc@{}}
+\toprule
+ & Dalvi et al.~\cite{dalvi2026} & Ali et al.~\cite{ali2026} & Chan et al.~\cite{chan2026} & Ours\\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Data and validation}}\\
+Evaluate across five ocean basins & \checkmark & NR & NR & \checkmark\\
+Hold out one ocean at a time & \checkmark & NR & NR & \checkmark\\
+Assign whole studies to folds & NR & NR & NR & \checkmark\\
+Test on independent surveys outside the training database & NR & NR & NR & \checkmark\\
+Measure prediction interval coverage & NR & \checkmark & NR & \checkmark\\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Measurements and models}}\\
+Check published units and repeat tests with corrected concentrations & NR & NR & NR & \checkmark\\
+Learn environmental features with contrastive training & \checkmark & NR & NR & NR\\
+Tune model settings with Optuna & NR & \checkmark & NR & NR\\
+Match Argo profiles to samples by 3D inverse distance weighting & NR & NR & \checkmark & NR\\
+Explain predictions with Shapley values & \checkmark & \checkmark & \checkmark & \checkmark\\
+Model particle buildup at sampling sites from simulated drift & NR & NR & NR & \checkmark\\
+Prevent a larger mesh from raising the predicted concentration & NR & NR & NR & \checkmark\\
+Fit separate models for detection and concentration & NR & NR & NR & \checkmark\\
+Inspect a tree path interactively & NR & NR & NR & \checkmark\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:contributions} distinguishes two ways to study uncertainty. Dalvi et al.\ measured the spread of ten model runs, while Ali et al.\ checked how often their intervals covered observations. We checked coverage both on unseen NCEI studies and on outside surveys. Only the all-sample models underwent external testing.
 
 \chapter{DATA}
 
@@ -292,11 +382,32 @@ The AOMI subset holds 2,429 samples from 26 groups, collected from 1984 to 2024.
 
 AOMI holds no new pump or bottle surveys, so we added four PANGAEA datasets that report per-sample concentrations in pieces/m$^3$, are absent from NCEI, and carry CC BY 4.0 licenses. Leistenschneider sampled the Weddell Sea with a 300~$\mu$m manta net (34 samples)~\cite{leistenschneider2023surface} and with the ship's seawater intake at 11.2~m through a 300~$\mu$m sieve (78 samples, after dropping one ballast-water sample)~\cite{leistenschneider2022subsurface}. The Roscher dataset covers surface water from the Weser estuary and German Bight, pumped through a 10~$\mu$m screen behind a 500~$\mu$m prefilter (22 samples, after dropping one river station)~\cite{roscher2021}. The Reineccius dataset comes from 300 to 560~L of water from the ship's pump at 4.5~m, filtered through 0.7~$\mu$m glass-fiber filters on the eastern Pacific shelf (20 samples)~\cite{reineccius2026}. It reports FTIR-confirmed particles above 10~$\mu$m and microscope-counted fibers separately. We sum the two, as NCEI totals include fibers, and use the 10~$\mu$m FTIR cutoff as the mesh. These 154 samples add the pump family and fine filters that AOMI lacks. We map them to NCEI's method names and families and take depth from each record.
 
+\clearpage
 The compilation in~\cite{zhao2025} gathers subsurface samples from 1 to 60~m and publishes the mesh or filter size and sampling method of each sample (CC BY 4.0)~\cite{zhao2025data}. We drop the five source studies that NCEI holds, even where NCEI holds only part of a study, and keep nine. They give 461 samples: 436 from ships' underway pumps with 10 to 330~$\mu$m filters, 15 from Niskin bottles, and 10 from a MultiNet. We also drop one study without reported concentrations. The compilation gives no sampling date or depth. We set the year to two years before publication, leave the month to the training-fold imputer, and fill depth with the median depth of NCEI samples of the same family (3~m for pumps, 0.45~m for bottles, and 0~m for the MultiNet). Where the mesh is blank we use the lower size limit that the compilation reports. The protocol models use neither year nor month, so the date assumptions do not enter them, but they do use depth, and we repeat the test with the compilation's pumps at 1~m and 10~m.
+
+Table~\ref{tab:samples} summarizes the data after filtering and removing overlap. We used the 72 NCEI studies for training and cross-validation and reserved the 39 outside groups for independent testing.
+
+\begin{table}[!htbp]
+\centering
+\caption{Samples used for training and independent testing}\label{tab:samples}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Source & Samples & Studies or survey groups\\
+\midrule
+NCEI ocean water, 1972 to 2024 & 16,988 & 72\\
+\midrule
+AOMI surface nets & 2,429 & 26\\
+PANGAEA & 154 & 4\\
+Subsurface compilation & 461 & 9\\
+\midrule
+Total outside NCEI & 3,044 & 39\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \chapter{METHODOLOGY AND SYSTEM ARCHITECTURE}
 
-Figure~\ref{fig:pipeline} shows the whole system. NCEI samples are filtered, unit-corrected, and turned into eight features. The models are trained on NCEI, tested on unseen NCEI studies under several validation schemes and on the outside data, and given study-calibrated prediction intervals. The rest of this chapter describes each part.
+Figure~\ref{fig:pipeline} shows the whole system. NCEI samples are filtered, unit-corrected, and turned into eight features. We train the models on NCEI and hold out complete studies for testing. We also test selected models on outside data and evaluate prediction intervals for baseline LightGBM. The rest of this chapter describes each part.
 
 \begin{figure}[!htbp]
 \centering
@@ -305,15 +416,15 @@ Figure~\ref{fig:pipeline} shows the whole system. NCEI samples are filtered, uni
 \node[inbox=4.4cm] (ncei) at (0,0) {\textbf{NCEI export}\\29,076 records, 35 columns};
 \node[inbox=4.4cm] (filter) at (0,-1.6) {Ocean water, pieces/m$^3$\\16,988 samples, 72 studies};
 \node[rbox=4.4cm] (fix) at (0,-3.2) {Unit fix $\times10^6$\\Barrows (1,389), Dehm (81)};
-\node[inbox=4.4cm] (feat) at (0,-4.8) {Target $y=\log_{10}(c+10^{-3})$\\8 features};
+\node[inbox=4.4cm] (feat) at (0,-4.8) {Prepare model inputs\\and log targets};
 \node[inbox=4.4cm] (ext) at (9,0) {\textbf{Outside data}\\AOMI, PANGAEA,\\Zhao compilation};
-\node[rbox=4.4cm] (dedup) at (9,-1.6) {Drop NCEI overlap\\source, DOI, 15 km and 31 days};
-\node[inbox=4.4cm] (extset) at (9,-3.2) {3,044 samples, 39 groups\\same 8 features};
-\node[mbox=5.6cm] (models) at (4.5,-6.6) {\textbf{Models} (LightGBM based)\\baseline, constrained protocol,\\interaction-constrained, Within-Between\\Physics, two-part, Tobit};
-\node[mbox=4.4cm] (internal) at (1.2,-8.9) {\textbf{Internal test}\\random, study, organization,\\time, strict ocean holdout};
-\node[mbox=4.4cm] (external) at (7.8,-8.9) {\textbf{External test}\\train on all NCEI,\\predict outside data};
-\node[rbox=4.4cm] (cqr) at (12,-6.6) {\textbf{Intervals}\\study-grouped CQR,\\reliability flags};
-\node[obox=6.2cm] (metrics) at (4.5,-10.9) {\textbf{Scores}\\\Rsq{}, MAE, study MAE, within $10\times$, $>100\times$,\\NLL, AUC, interval coverage and width};
+\node[rbox=4.4cm] (dedup) at (9,-2.1) {Remove NCEI overlap\\source, DOI, location, date};
+\node[inbox=4.4cm] (extset) at (9,-4.1) {3,044 samples, 39 groups\\same 8 features};
+\node[mbox=5.6cm] (models) at (4.5,-7.3) {\textbf{Models} (LightGBM based)\\baseline, constrained protocol,\\interaction-constrained, Within-Between\\Physics, two-part, Tobit};
+\node[mbox=4.4cm] (internal) at (1.2,-10.1) {\textbf{Internal test}\\random, study, organization,\\time, strict ocean holdout};
+\node[mbox=4.4cm] (external) at (7.8,-10.1) {\textbf{External test}\\train on all NCEI,\\predict outside data};
+\node[rbox=4.4cm] (cqr) at (-2,-7.3) {\textbf{Intervals}\\study-grouped CQR,\\reliability flags};
+\node[obox=6.2cm] (metrics) at (4.5,-12.4) {\textbf{Scores}\\\Rsq{}, MAE, study MAE, within $10\times$, $\mathord{>}100\times$,\\NLL, AUC, interval coverage and width};
 \draw[flow] (ncei) -- (filter);
 \draw[flow] (filter) -- (fix);
 \draw[flow] (fix) -- (feat);
@@ -353,7 +464,7 @@ We compare eight baselines. The study-mean predictor returns the training mean o
 
 On the $y$ scale we report pooled \Rsq{}, MAE, the share of samples within a factor of ten ($|\hat{y}-y|\le1$), and the share of errors larger than a factor of 100 ($|\hat{y}-y|>2$). Because the largest study holds 36\% of the samples, we also report \emph{study MAE}, the mean over studies of each study's MAE, which weights every study equally. As a reference we report a \emph{study-constant oracle}. It is told each unseen study's true level and predicts it for every sample in that study. Its \Rsq{} uses the study mean (0.666 in NCEI), and its MAE and threshold metrics use the study median (MAE 0.708, a factor of 5.1). The oracle has perfect between-study skill and no within-study skill. A model that predicts variation inside studies could in principle beat it. On the external test we add two constants, the mean $y$ of NCEI's samples of the same sampler family, weighted per sample and weighted per study. For the AOMI nets this is the mean of NCEI's surface-net samples.
 
-The ten assignments reuse the same 72 studies, so their spread is not a confidence interval. To ask whether a gain between two models would hold for another set of studies, we resample the 72 studies with replacement 1,000 times. We do this for four pairs (constrained protocol and Within-Between Physics against the baseline, Within-Between Physics against constrained protocol, and constrained protocol against shallow trees alone) on \Rsq{}, MAE, and study MAE. Each draw keeps every model's out-of-fold predictions fixed, recomputes the difference between the two models in each assignment on the drawn studies, and averages it over the ten assignments. We report the 2.5th and 97.5th percentiles as a 95\% interval. The trained models stay fixed, so the interval covers which studies are scored, not which were used for training.
+The ten assignments reuse the same 72 studies, so their spread is not a confidence interval. To ask whether a gain between two models would hold for another set of studies, we resample the 72 studies with replacement 1,000 times. On all samples we do this for four pairs (constrained protocol and Within-Between Physics against the baseline, Within-Between Physics against constrained protocol, and constrained protocol against shallow trees alone) on \Rsq{}, MAE, and study MAE. On detected samples we compare two-part Physics against baseline LightGBM, the all-feature two-part model, and the constrained two-part model. Each draw keeps every model's out-of-fold predictions fixed, recomputes the difference between the two models in each assignment on the drawn studies, and averages it over the ten assignments. We report the 2.5th and 97.5th percentiles as a 95\% interval. The trained models stay fixed, so the interval covers which studies are scored, not which were used for training.
 
 \section{Environmental Covariates}
 
@@ -376,9 +487,9 @@ Within each outer study-grouped fold we build 90\% intervals in four ways.
 
 We also compute binary label-free flags from each training fold: a method string not seen in training, a bulk-water or pump sampler, a mesh outside the training range, a distance over 500~km to any training sample, a distance over 500~km to any training sample of the same family, and membership in the widest quarter of study-weighted CQR intervals, ranked across all out-of-fold predictions in an assignment. For selective prediction, we rank test samples by one of four continuous risk scores (CQR interval width, ensemble standard deviation, distance to the nearest same-family training sample, and the count of the first, second, third, and fifth flags) and measure error on the samples kept as the riskiest are deferred.
 
-\section{Model Fixes}
+\section{Design of the Proposed Models}
 
-We tested three fixes aimed at the two problems the baseline error shows. We split the out-of-fold squared error of baseline LightGBM on unseen studies into a between-study and a within-study part, averaged over the ten assignments. The mean squared error is 2.073.
+Two patterns in the baseline errors guided the model design. We split the out-of-fold squared error of baseline LightGBM on unseen studies into a between-study and a within-study part, averaged over the ten assignments. The mean squared error is 2.073.
 
 \emph{Spurious within-study variance.} The true variance of $y$ around each study's mean is 1.274. LightGBM's within-study squared error is 1.504, which is 72.5\% of its total error and 0.230 more than predicting a constant for each study would give. Unconstrained interactions between coordinates, year, and protocol make predictions vary inside a study (variance 0.359) while barely tracking the true order of stations (correlation 0.096).
 
@@ -397,7 +508,7 @@ inside each training fold. Because $\tilde{a}$ and $\tilde{y}$ have zero mean in
 \emph{Left-censored models.} The third fix treats a zero as below the detection limit rather than as $10^{-3}$. Inside each training fold, we set the detection limit $L$ on the $\log_{10}$ scale for each combination of sampler family and mesh class (below 0.05~mm, or 0.05~mm and above). It is the $\log_{10}$ of the median, across studies, of each study's smallest positive concentration. Let $z=\log_{10}c$ for positive samples. We compare three model families.
 \begin{itemize}
 \item The \emph{baseline} keeps zeros at $y=-3$. Its regression gives the level of positive samples, and a separate LightGBM classifier on all features gives $P(c>0)$. Both classifiers in this section use 150 trees of depth 3 with at least 30 samples per leaf.
-\item A \emph{two-part} model uses a LightGBM detection classifier and a level model trained on positive samples only. The constrained protocol version uses the protocol features in both parts. The Within-Between Physics version uses them in the detection classifier and adds the within-study drift term to its level model. A two-part baseline uses the baseline's all-feature classifier and all-feature LightGBM, fitted to positive samples, to separate the effect of dropping zeros from that of the constraints.
+\item A \emph{two-part} model uses a LightGBM detection classifier and a concentration model trained only on samples with a recorded detection. For each test sample, the classifier estimates the probability of detection and the concentration model estimates the level if particles are present. Both run for every sample. We use the survey measurements to select the samples for the detected-only \Rsq{} and MAE, even when the classifier misses a detection. The constrained protocol version uses the protocol features in both parts. The Within-Between Physics version uses them in the detection classifier and adds the within-study drift term to its level model. A two-part baseline uses the baseline's all-feature classifier and all-feature LightGBM, fitted to positive samples, to separate the effect of dropping zeros from that of the constraints.
 \item A \emph{left-censored (Tobit) LightGBM} on the protocol features, with the Within-Between transport offset, minimizes
 \begin{equation}
 \ell_i=\begin{cases}\dfrac{(f_i-z_i)^2}{2\sigma^2}+\ln\sigma+\tfrac{1}{2}\ln 2\pi, & c_i>0,\\[2mm] -\ln\Phi\!\left(\dfrac{L_i-f_i}{\sigma}\right), & c_i=0,\end{cases}
@@ -406,7 +517,10 @@ which is convex in $f_i$. We boost with its exact gradient and Hessian at $\sigm
 \end{itemize}
 We cannot score the models with $\ell_i$. The detection limit is a median of per-study minimums, not a hard floor, and on average 34.6\% of detected test samples lie below it. A Tobit model assigns those samples no probability. All models are therefore scored with the same held-out mixed likelihood. A zero costs $-\ln(1-p)$, and a positive sample costs $-\ln p$ plus a Gaussian negative log-likelihood of $z$ around the model's predicted level, where $p$ is the model's detection probability. We also report the two parts separately. The level spread $\sigma_z$ is the root-mean-square residual of inner study-grouped out-of-fold level predictions on positive training samples. For the Tobit model, the $\sigma$ inside its detection probability and truncated mean is the grid value from 0.3 to 2.5 that minimizes the same mixed likelihood on those inner out-of-fold predictions.
 
-\chapter{RESULTS}
+\input{architectures}
+\input{implementation}
+
+\chapter{BASELINE RESULTS AND EXTERNAL EVALUATION}
 
 \section{Random Splits Overstate Transfer}
 
@@ -416,7 +530,7 @@ Pooled \Rsq{} also hides how uneven the folds are. The Sea Education Association
 
 \begin{table}[!htbp]
 \centering
-\caption[Baseline models under random, study-grouped, and chronological validation]{Baseline models. Study-grouped columns are means over ten study-grouped fold assignments. Fold \Rsq{} averages per-fold scores instead of pooling them. The chronological columns use one train-before-2015 split, scored on all test samples and on test studies unseen in training. Bold marks the best value in each column.}
+\caption[Baseline models under random, study-grouped, and chronological validation]{Baseline models. Random folds use seed 0. LightGBM scores 0.763 here and 0.761 across ten seeds (Table~\ref{tab:random}). Study-grouped columns are means over ten study-grouped fold assignments. Fold \Rsq{} averages per-fold scores instead of pooling them. The chronological columns use one train-before-2015 split, scored on all test samples and on test studies unseen in training. Bold marks the best value in each column.}
 \label{tab:baseline}
 \small
 \setlength{\tabcolsep}{2.3pt}
@@ -438,11 +552,11 @@ XGBoost hurdle & \textbf{0.767} & 0.399 & 0.030 & 1.073 & 1.084 & 61.8\% & 0.078
 \end{tabular}
 \end{table}
 
-For a scale-matched reference, the same LightGBM on the $\ln(c+1)$ target of~\cite{dalvi2026} scores \Rsq{}~=~0.815 and MAE~=~0.368 on random folds, against their reported 0.651 and 0.619. With location and time alone it still scores 0.786. The feature sets and data versions differ, so this shows that a high random-split score is easy to reach on this data, not that our model is better.
+The paired log and concentration values in Table~11 of~\cite{dalvi2026} are consistent with $\ln(c+1)$. For example, $e^{7.465982}-1$ gives 1,746.571 pieces/m$^3$. On this scale, LightGBM scores \Rsq{}~=~0.815 and MAE~=~0.368 on random folds. Dalvi et al. report a five-fold mean \Rsq{} of 0.651. With location and time alone it still scores 0.786. The feature sets and data versions differ, so this shows that a high random-split score is easy to reach on this data, not that our model is better.
 
 \section{The Unit Error Decides What Transfers}
 
-Table~\ref{tab:sensitivity} repeats the audit with the archived units and without the unit-corrected and unverified studies. With the archived units, random folds still score 0.772, but every study-grouped score is negative ($-0.088$ with all features and $-0.147$ with protocol alone). In the archive the two studies lie below the typical surface-net concentration, while most other bulk-water studies lie orders of magnitude above it. A model that learns what bulk water looks like from those 1,470 samples therefore predicts the other bulk-water studies far too low. The \Rsq{} values on the two scales are not directly comparable, though. The correction doubles the variance of $y$ (1.92 archived, 3.81 corrected), and the baseline's MAE on unseen studies barely differs (1.054 against 1.048).
+Table~\ref{tab:sensitivity} repeats the audit with the archived units and without the unit-corrected and unverified studies. With the archived units, random folds still score 0.772, but all three study-grouped scores in this table are negative ($-0.088$ with all features, $-0.147$ with protocol alone, and $-0.082$ with location and time). In the archive the two studies lie below the typical surface-net concentration, while most other bulk-water studies lie orders of magnitude above it. A model that learns what bulk water looks like from those 1,470 samples therefore predicts the other bulk-water studies far too low. The \Rsq{} values on the two scales are not directly comparable, though. The correction doubles the variance of $y$ (1.92 archived, 3.81 corrected), and the baseline's MAE on unseen studies barely differs (1.054 against 1.048).
 
 Without the two studies, the gap between random and study-grouped validation still holds (0.761 to 0.768 against 0.223 to 0.467), and location and time stay near zero on unseen studies (at most 0.128). The advantage of protocol does not hold as well. Without Barrows and Dehm, protocol alone falls to 0.100, against 0.055 for location and time. These two studies supply the only fine-mesh bulk-water samples in large numbers. Removing the 33 bongo-net samples raises grouped \Rsq{} slightly, so they do not inflate the result.
 
@@ -491,8 +605,9 @@ The intervals hold up. Study-grouped CQR with study weights covers 93.7\% of all
 \centering
 \caption[External test on AOMI nets and on pump and bottle samples]{External test. Nets: 2,429 AOMI surface-net samples from 26 groups. Pump and bottle: 571 samples from 11 groups in PANGAEA and the subsurface compilation. The other 44 external samples, net tows from two groups, are in neither block. Models are trained on all NCEI data. The constants are the mean $y$ of NCEI's samples of the same sampler family, weighted per sample or per study. Bold marks the best value in each column, excluding the oracle.}
 \label{tab:external}
-\setlength{\tabcolsep}{1.6pt}
-\begin{tabular}{@{}lcccccc@{}}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{\hspace{13pt}}ccc@{}}
 \toprule
  & \multicolumn{3}{c}{AOMI nets} & \multicolumn{3}{c}{Pump and bottle}\\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
@@ -519,7 +634,7 @@ Within-Between Physics point predictions narrow the row-weighted symmetric study
 
 \begin{table}[!htbp]
 \centering
-\caption[Prediction intervals for baseline LightGBM on unseen NCEI studies]{Intervals for baseline LightGBM on unseen NCEI studies, averaged over ten study-grouped fold assignments. Nominal coverage is 90\% unless stated. Width is the median in $\log_{10}$ units, and the half-width factor is $10^{\text{width}/2}$. Row and study give the calibration weights. Bold marks the highest coverage and the narrowest interval among methods that reach 90\%.}
+\caption[Prediction intervals on unseen studies]{Intervals for baseline LightGBM on unseen NCEI studies, averaged over ten study-grouped fold assignments. Nominal coverage is 90\% unless stated. Width is the median in $\log_{10}$ units, and the half-width factor is $10^{\text{width}/2}$. Row and study give the calibration weights. Bold marks the highest coverage and the narrowest interval among methods that reach 90\%.}
 \label{tab:intervals}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcccc@{}}
@@ -549,8 +664,6 @@ Study CQR (study) & \textbf{90.9\%} & 91.5\% & \textbf{3.85} & $\mathbf{84\times
 
 Table~\ref{tab:flags} shows that protocol mismatch, not distance, marks the worst predictions. Samples with a method string not seen in training are off by more than a factor of 100 in 57.9\% of cases, against 6.8\% for the rest. Bulk-water and pump samples behave similarly. A mesh outside the training range is rare (3.3\%) and covers two different cases. About half of the flagged samples come from the one 0.505~mm net study, the coarsest mesh in the data, which is flagged in every assignment and predicted normally (MAE 0.94, 4.0\% above $100\times$). The other half are the 0.45~$\mu$m membranes of the Barrows and Dehm studies when both fall in the test fold, and these fail badly (MAE 2.99, 82.9\% above $100\times$). Distance over 500~km to any training sample does not matter (MAE 1.055 against 1.047). Distance to a training sample of the same family does (1.52 against 0.87).
 
-Figure~\ref{fig:risk} shows error as risky predictions are deferred. For the baseline, ranking by CQR width or by flag count works best. Deferring the widest 10\% of CQR intervals lowers MAE from 1.048 to 0.880 and the share of errors above $100\times$ from 14.2\% to 8.4\%. Deferring 20\% gives 0.824 and 6.5\%. Ensemble spread lowers error slowest down to 80\% retention, and same-family distance stops helping below it. Within-Between Physics starts lower and stays lower. Deferring the samples with the widest 10\% of baseline CQR intervals lowers its MAE from 0.929 to 0.836, and its errors above $100\times$ from 7.4\% to 5.6\%.
-
 \begin{table}[!htbp]
 \centering
 \caption[Label-free reliability flags for baseline LightGBM]{Label-free reliability flags for baseline LightGBM on unseen studies, pooled over ten study-grouped fold assignments.}
@@ -572,6 +685,9 @@ Widest 25\% of CQR intervals & 25.0\% & 1.71 & 0.83 & 37.3\% & 6.5\%\\
 \end{tabular}
 \end{table}
 
+\clearpage
+Figure~\ref{fig:risk} shows how prediction errors change when we set aside the samples with the highest estimated risk. For the baseline, ranking by CQR width or by flag count works best. Deferring the widest 10\% of CQR intervals lowers MAE from 1.048 to 0.880 and the share of errors above $100\times$ from 14.2\% to 8.4\%. Deferring 20\% gives 0.824 and 6.5\%. Ensemble spread lowers error slowest down to 80\% retention, and same-family distance stops helping below it. Within-Between Physics starts lower and stays lower. Deferring the samples with the widest 10\% of baseline CQR intervals lowers its MAE from 0.930 to 0.836, and its errors above $100\times$ from 7.4\% to 5.6\%.
+
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_risk_coverage.pdf}
@@ -579,10 +695,53 @@ Widest 25\% of CQR intervals & 25.0\% & 1.71 & 0.83 & 37.3\% & 6.5\%\\
 \label{fig:risk}
 \end{figure}
 
-\chapter{MODEL FIXES AND THEIR LIMITS}
+\chapter{PROPOSED MODEL AND PERFORMANCE EVALUATION}
 \label{sec:fixes}
 
-This chapter reports the three fixes in full, because their gains inside NCEI look convincing but hold up less well under scrutiny. The constraint and drift-term gains are tested below against a study bootstrap and the disputed studies, and against the external surveys in Section~\ref{sec:external}. The two-part model was not run on the external data.
+Our main result is the concentration estimate for samples where the survey recorded microplastics. On these samples, the two-part Physics model reduced MAE from 0.980 to 0.633, a drop of about 35\%. We used the recorded detection to select the test samples, so a missed detection by the classifier could not remove a difficult sample from this comparison.
+
+\begin{table}[!htbp]
+\centering
+\caption[Performance on unseen studies]{Performance on unseen studies. We averaged the scores over ten NCEI fold assignments. Compare models within each block. MAE is on the $\log_{10}$ scale.}\label{tab:overview}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Test samples & Model & \Rsq{} & MAE\\
+\midrule
+Detected only & Baseline LightGBM & 0.493 & 0.980\\
+ & Proposed two-part Physics & \textbf{0.815} & \textbf{0.633}\\
+\midrule
+All samples & Baseline LightGBM & 0.456 & 1.048\\
+ & Constrained protocol & 0.543 & 0.931\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:overview} separates two questions. The first pair measures how well the models estimate a detected concentration, and the second includes samples with no detection. Because the spread of concentrations differs between these two groups, comparing \Rsq{} across the two blocks would be misleading. We break down the detected-only results by sampler family in Table~\ref{tab:families} and evaluate the classifier separately in Table~\ref{tab:classifier}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=6.2cm,y=0.62cm,font=\small]
+\foreach \x in {0,0.2,0.4,0.6,0.8,1}{
+  \draw[gray!30] (\x,0.5) -- (\x,4.5);
+  \node[below] at (\x,0.5) {\x};
+}
+\foreach \y/\model/\randomscore/\heldout in {
+4/LightGBM (detected)/0.843/0.493,
+3/Two-part Physics (detected)/0.860/0.815,
+2/LightGBM (all)/0.761/0.456,
+1/Constrained protocol (all)/0.610/0.543}{
+  \node[left] at (0,\y) {\model};
+  \draw[thick,gray] (\heldout,\y) -- (\randomscore,\y);
+  \fill[blue!70!black] (\heldout,\y) circle (2.6pt);
+  \node[fill=orange!80!black,inner sep=2.4pt] at (\randomscore,\y) {};
+}
+\fill[blue!70!black] (0.08,5.2) circle (2.6pt);
+\node[right] at (0.1,5.2) {Unseen studies};
+\node[fill=orange!80!black,inner sep=2.4pt] at (0.61,5.2) {};
+\node[right] at (0.63,5.2) {Random folds};
+\end{tikzpicture}
+\caption[Random and unseen-study scores by sample group]{Each line shows the change in \Rsq{} when we hold out entire studies. On detected samples, the two-part model loses 0.045 compared with 0.350 for LightGBM. Table~\ref{tab:random} gives the scores.}
+\end{figure}
 
 \section{Which Constraints Help}
 
@@ -608,9 +767,9 @@ Shal. & Hub. & Mono. & \Rsq & MAE & St.\ MAE & $>100\times$ & Org.\ \Rsq & LOOO\
 
 \section{Constrained and Within-Between Models}
 
-Table~\ref{tab:v2} and Figure~\ref{fig:benchmark} compare the main models. The constrained protocol model beats the baseline in 9 of 10 assignments. Adding the within-study drifter term raises \Rsq{} to 0.552. It beats the baseline in all ten assignments, and its worst assignment (0.476) is above the baseline mean. Against the constrained protocol model the gain is only 0.009, and it wins 7 of 10 assignments. Of the 0.096 total gain over the baseline, the constrained protocol model supplies 0.087. A second-stage coordinate tree adds nothing (0.550), so raw coordinates hold no within-study signal that transfers.
+Table~\ref{tab:v2} and Figure~\ref{fig:benchmark} compare the main models. The constrained protocol model beats the baseline in 9 of 10 assignments. Adding the within-study drifter term raises \Rsq{} to 0.552. It beats the baseline in all ten assignments, and its worst assignment (0.473) is above the baseline mean. Against the constrained protocol model the gain is only 0.009, and it wins 7 of 10 assignments. Of the 0.096 total gain over the baseline, the constrained protocol model supplies 0.087. A second-stage coordinate tree adds nothing (0.550), so raw coordinates hold no within-study signal that transfers.
 
-The study bootstrap cannot separate these gains from zero. Against the baseline, the 95\% interval for the \Rsq{} gain is $-0.047$ to 0.198 for the constrained protocol model (positive in 93\% of draws) and $-0.018$ to 0.213 for Within-Between Physics (96\%). The drifter term's gain over the constrained protocol model ($-0.036$ to 0.069) is noise. The largest study holds 36\% of the samples, so which studies happen to be in the archive moves the pooled score by more than the gains.
+For the all-sample models, the study bootstrap cannot separate these gains from zero. Against the baseline, the 95\% interval for the \Rsq{} gain is $-0.047$ to 0.198 for the constrained protocol model (positive in 93\% of draws) and $-0.018$ to 0.213 for Within-Between Physics (96\%). The interval for adding the drift term to the constrained protocol model also includes zero ($-0.036$ to 0.069). The largest study holds 36\% of the samples, so which studies happen to be in the archive moves the pooled score by more than the gains.
 
 Weighting studies equally shrinks these gains. The constrained protocol model and Within-Between Physics lower study MAE only from 1.041 to 1.021 and 1.020, and the interaction-constrained model (0.978) and CatBoost (0.979, Table~\ref{tab:baseline}) do better. Much of the pooled gain therefore comes from the largest studies, where the constraints remove spurious variation across thousands of samples.
 
@@ -635,8 +794,8 @@ LightGBM, location and time only & $-0.022$ & $-0.083$ to 0.099 & 0/10 & 1.444 &
 Constrained protocol & 0.543 & 0.433 to 0.567 & 9/10 & 0.931 & 1.021\\
 Interaction-constrained & 0.511 & 0.449 to 0.559 & 9/10 & 0.976 & \textbf{0.978}\\
 Constrained protocol + coord.\ stage & 0.543 & 0.435 to 0.562 & 9/10 & 0.931 & 1.014\\
-Within-Between Physics & \textbf{0.552} & 0.476 to 0.575 & \textbf{10/10} & \textbf{0.929} & 1.020\\
-Within-Between Physics + coord.\ stage & 0.550 & 0.467 to 0.570 & \textbf{10/10} & 0.931 & 1.014\\
+Within-Between Physics & \textbf{0.552} & 0.473 to 0.575 & \textbf{10/10} & \textbf{0.930} & 1.020\\
+Within-Between Physics + coord.\ stage & 0.550 & 0.465 to 0.570 & \textbf{10/10} & 0.932 & 1.014\\
 \midrule
 Study-constant oracle (reference) & 0.666 & -- & -- & 0.708 & 0.519\\
 \bottomrule
@@ -654,8 +813,8 @@ LightGBM, location and time only & 49.4\% & 24.6\% & $-0.117$ & $-0.333$ & $-0.7
 Constrained protocol & \textbf{68.3\%} & \textbf{7.1\%} & 0.367 & 0.385 & 0.078\\
 Interaction-constrained & 62.2\% & 8.7\% & \textbf{0.407} & \textbf{0.432} & 0.126\\
 Constrained protocol + coord.\ stage & 67.7\% & 7.6\% & 0.370 & 0.396 & 0.113\\
-Within-Between Physics & 65.8\% & 7.4\% & 0.373 & 0.418 & 0.194\\
-Within-Between Physics + coord.\ stage & 65.9\% & 7.6\% & 0.362 & 0.418 & \textbf{0.203}\\
+Within-Between Physics & 65.8\% & 7.4\% & 0.372 & 0.418 & 0.194\\
+Within-Between Physics + coord.\ stage & 65.9\% & 7.6\% & 0.362 & 0.419 & \textbf{0.202}\\
 \midrule
 Study-constant oracle (reference) & 81.5\% & 5.6\% & -- & -- & --\\
 \bottomrule
@@ -675,7 +834,7 @@ Model & Random \Rsq{} & Unseen \Rsq{} & Drop & Random MAE & Unseen MAE\\
 Baseline LightGBM, all features & 0.761 & 0.456 & 0.305 & 0.574 & 1.048\\
 Constrained protocol & 0.610 & 0.543 & \textbf{0.067} & 0.825 & 0.931\\
 Interaction-constrained & 0.643 & 0.511 & 0.132 & 0.742 & 0.976\\
-Within-Between Physics & 0.627 & 0.552 & 0.075 & 0.804 & 0.929\\
+Within-Between Physics & 0.627 & 0.552 & 0.075 & 0.804 & 0.930\\
 \midrule
 \multicolumn{6}{@{}l}{\textit{Detected samples only}}\\
 Baseline (zeros at $-3$) & 0.843 & 0.493 & 0.350 & 0.499 & 0.980\\
@@ -694,14 +853,14 @@ Two-part, Physics & 0.860 & 0.815 & \textbf{0.045} & 0.526 & 0.633\\
 
 \section{Leave-One-Ocean-Out}
 
-On the $\log_{10}$ target (Figure~\ref{fig:benchmark}b), adding coordinates and time to protocol features hurts in four of five basins. The Atlantic drops from 0.547 with protocol alone to 0.229 with all features. Within-Between Physics is positive in every basin (Indian 0.194, Pacific 0.541, Atlantic 0.444, Arctic 0.231, Southern 0.680). Against the constrained protocol model, the drifter term mainly helps the Indian (0.078 to 0.194) and Arctic (0.161 to 0.231) basins and changes the other three by 0.011 or less. The Southern Ocean holds only 27 samples from three studies, so its score is noisy.
+On the $\log_{10}$ target (Figure~\ref{fig:benchmark}b), adding coordinates and time to protocol features hurts in four of five basins. The Atlantic drops from 0.547 with protocol alone to 0.229 with all features. Within-Between Physics is positive in every basin (Indian 0.194, Pacific 0.541, Atlantic 0.443, Arctic 0.231, Southern 0.680). Against the constrained protocol model, the drifter term mainly helps the Indian (0.078 to 0.194) and Arctic (0.161 to 0.231) basins and changes the other three by 0.011 or less. The Southern Ocean holds only 27 samples from three studies, so its score is noisy.
 
-These scores cannot be compared with those in~\cite{dalvi2026}, which used $\ln(c+1)$. We therefore refit the models on $\ln(c+1)$ (Figure~\ref{fig:dalvi}). LightGBM with location and time alone reproduces their failure. It is negative in four of five basins and reaches $-3.00$ in the Indian Ocean. The protocol-only, constrained, and Within-Between models are positive in all five basins on this scale, while the all-features baseline still scores $-0.267$ in the Arctic. The constrained protocol model scores 0.564 to 0.704 (mean 0.648), above the values reported in~\cite{dalvi2026} in every basin. The drifter term adds nothing on this scale (mean 0.640). Four differences remain. We apply the unit correction, which places the median of the 1,470 corrected bulk-water samples at $\ln(c+1)=8.3$ while the surface-net median is 0.011, so part of our higher \Rsq{} comes from that larger, protocol-driven spread. Our strict study exclusion removes more training data than a plain basin split. Their model uses environmental predictors that ours does not. Their data version may differ from ours. With the archived units, the constrained protocol model falls below zero in four of five basins, and far below in the Southern Ocean, where the 27 held-out samples barely vary on this scale. Our advantage over~\cite{dalvi2026} therefore depends on the correction.
+Figure~\ref{fig:dalvi} compares our models on the $\ln(c+1)$ scale with the results of Dalvi et al.~\cite{dalvi2026}. LightGBM with location and time alone reproduces their failure. It is negative in four of five basins and reaches $-3.00$ in the Indian Ocean. The protocol-only, constrained, and Within-Between models are positive in all five basins on this scale, while the all-features baseline still scores $-0.267$ in the Arctic. The constrained protocol model scores 0.564 to 0.704 (mean 0.648), above the values reported in~\cite{dalvi2026} in every basin. The drifter term adds nothing on this scale (mean 0.640). Four differences remain. We apply the unit correction, which places the median of the 1,470 corrected bulk-water samples at $\ln(c+1)=8.3$ while the surface-net median is 0.011, so part of our higher \Rsq{} comes from that larger, protocol-driven spread. Our strict study exclusion removes more training data than a plain basin split. Their model uses environmental predictors that ours does not. Their data version may differ from ours. With the archived units, the constrained protocol model falls below zero in four of five basins, and far below in the Southern Ocean, where the 27 held-out samples barely vary on this scale. Our advantage over~\cite{dalvi2026} therefore depends on the correction.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.7\textwidth]{fig_dalvi_scale.pdf}
-\caption[Leave-one-ocean-out \Rsq{} on the $\ln(c+1)$ target of prior work]{Strict leave-one-ocean-out \Rsq{} on the $\ln(c+1)$ target of~\cite{dalvi2026}, against the values reported there. The Indian Ocean value for location and time is clipped at the axis edge.}
+\caption[Leave-one-ocean-out \Rsq{} on the $\ln(c+1)$ scale]{Strict leave-one-ocean-out \Rsq{} on the $\ln(c+1)$ scale alongside the scores reported by Dalvi et al.~\cite{dalvi2026}. The Indian Ocean value for location and time is clipped at the axis edge.}
 \label{fig:dalvi}
 \end{figure}
 
@@ -710,7 +869,7 @@ These scores cannot be compared with those in~\cite{dalvi2026}, which used $\ln(
 
 The drifter term shows its signal inside comparable surveys rather than in the global score. We take the 32 surface-net studies with at least 20 samples in which every candidate feature varies. In these studies the median within-study Spearman correlation between $a$ and $y$ is $+0.141$, positive in 62.5\% of studies. Scalar current speed from the same climatology correlates negatively ($-0.100$, positive in 34.4\%). Latitude ($+0.045$), absolute latitude (0.000), and longitude ($-0.038$) correlate near zero. Debris collects where currents are weak, as the convergence-zone picture predicts.
 
-On the 14,233 surface-net samples from 58 studies (Figure~\ref{fig:physics}a), baseline LightGBM scores a mean \Rsq{} of only 0.035 over ten assignments. The constrained protocol model reaches 0.253, and Within-Between Physics reaches 0.275 and beats it in all ten assignments. The oracle reaches 0.553. These gains are fragile. The worst assignment is negative for every model ($-0.170$ for Within-Between Physics), and every model scores below zero on the organization-grouped split of this subset. There the baseline ($-0.179$) does better than the constrained protocol model ($-0.289$) and Within-Between Physics ($-0.327$). The external test confirms it. Predicting a new organization's net survey from other organizations' net surveys remains unsolved.
+On the 14,233 surface-net samples from 58 studies (Figure~\ref{fig:physics}a), baseline LightGBM scores a mean \Rsq{} of only 0.035 over ten assignments. The constrained protocol model reaches 0.253, and Within-Between Physics reaches 0.275 and beats it in all ten assignments. The oracle reaches 0.553. These gains are fragile. The worst assignment is negative for every model ($-0.173$ for Within-Between Physics), and every model scores below zero on the organization-grouped split of this subset. There the baseline ($-0.179$) does better than the constrained protocol model ($-0.289$) and Within-Between Physics ($-0.326$). The external test confirms it. Predicting a new organization's net survey from other organizations' net surveys remains unsolved.
 
 \begin{figure}[!htbp]
 \centering
@@ -721,7 +880,11 @@ On the 14,233 surface-net samples from 58 studies (Figure~\ref{fig:physics}a), b
 
 \section{Non-Detects}
 
-Table~\ref{tab:censored} and Figure~\ref{fig:physics}b score the censored models. Separating detection from level does most of the work. The same all-feature LightGBM, fitted to detected samples with the same all-feature detection classifier, raises \Rsq{} on detected samples from 0.493 to 0.708 and lowers NLL from 2.005 to 1.714. The protocol constraints raise \Rsq{} to 0.798, and the drifter term to 0.815. These scores are conditional on detection. They cover fewer samples with a different target variance than the all-sample scores in Table~\ref{tab:v2}, so the two cannot be compared directly. The two-part Within-Between Physics model gives the best held-out likelihood (NLL 1.519, against 1.691 for the Tobit model and 2.005 for the baseline). It also predicts the level of detected samples best, with \Rsq{}~=~0.815 and MAE~=~0.633 (a factor of 4.3). In that model 80.9\% of detected samples fall within a factor of ten and 1.3\% are off by more than a factor of 100. The oracle on detected samples reaches 0.882 and an MAE of 0.501. The Tobit model ranks detections best (AUC 0.700 against 0.630), because detection and level share one function. Its detection probabilities are worse calibrated, though (log-loss 0.697 against 0.642), and its level for detected samples is less accurate (\Rsq{}~=~0.723). Every model predicts zeros poorly. That points at sampled volume, which the export does not record.
+Table~\ref{tab:censored} and Figure~\ref{fig:physics}b show how the models handle samples with no detection. To find out which changes helped, we tested two intermediate versions on the same detected samples. The two-part baseline kept all eight features but trained its concentration model only on detected samples. This raised \Rsq{} from 0.493 to 0.708 and reduced MAE from 0.980 to 0.731. The two-part constrained model used the sampling protocol and restricted how mesh size could affect the prediction. It reached \Rsq{}~=~0.798 and MAE~=~0.665. Adding the drift term gave the final two-part Physics model \Rsq{}~=~0.815 and MAE~=~0.633. The largest gain came from separating detection from concentration.
+
+The final MAE corresponds to a factor of about 4.3 on the original scale. For 80.9\% of detected samples, the prediction was within a factor of ten of the measurement. For 1.3\%, it was off by more than a factor of 100. The study oracle reached \Rsq{}~=~0.882 and MAE~=~0.501.
+
+On all samples, the two-part Physics model had the lowest negative log-likelihood (1.519). The Tobit model ranked detections best by pooled AUC (0.700), but its detection log-loss was higher (0.698 compared with 0.642).
 
 \begin{table}[!htbp]
 \centering
@@ -733,10 +896,10 @@ Table~\ref{tab:censored} and Figure~\ref{fig:physics}b score the censored models
 Model & NLL & Det. & AUC & \Rsq{} & MAE & $>100\times$\\
 \midrule
 Baseline (zeros at $-3$) & 2.005 & 0.656 & 0.617 & 0.493 & 0.980 & 12.6\%\\
-Two-part, baseline & 1.714 & 0.656 & 0.617 & 0.708 & 0.731 & 5.0\%\\
-Two-part, constrained & 1.559 & \textbf{0.642} & 0.630 & 0.798 & 0.665 & 1.8\%\\
+
+
 Two-part, Physics & \textbf{1.519} & \textbf{0.642} & 0.630 & \textbf{0.815} & \textbf{0.633} & \textbf{1.3\%}\\
-Tobit, Physics & 1.691 & 0.697 & \textbf{0.700} & 0.723 & 0.805 & 2.7\%\\
+Tobit, Physics & 1.692 & 0.698 & \textbf{0.700} & 0.723 & 0.806 & 2.7\%\\
 \midrule
 Study-constant oracle & -- & -- & -- & 0.882 & 0.501 & 1.1\%\\
 \bottomrule
@@ -772,9 +935,9 @@ Always detected, test & 0.708 & 0.708 & 1.000 & 0.829 & -- & 0.638\\
 
 \section{Robustness of the Fixes}
 
-Table~\ref{tab:robustness} repeats the main comparison with the archived units and on the reduced datasets. With the archived units every model is negative, and the constrained models do worse than the baseline ($-0.184$ and $-0.168$ against $-0.088$). They rely on protocol alone, and in the archived data the two largest bulk-water studies sit far below the other bulk-water studies. The constrained models beat the baseline on the full data, without the bongo-net study, and without Barrows and Dehm. With all three removed they lose (0.295 and 0.300 against 0.397) and beat the baseline in only 2 and 3 of 10 assignments. We had expected small leaves to explain this, since the reduced data leaves few bulk-water samples per leaf. Lowering the minimum leaf size from 30 to 10 changes nothing (0.297), so that explanation is wrong.
+Table~\ref{tab:robustness} repeats the main comparison with the archived units and on the reduced datasets. With the archived units, the constrained protocol model ($-0.184$) and Within-Between Physics ($-0.168$) score below the baseline ($-0.088$). Shallow protocol trees with squared loss and no mesh constraint still reach 0.297 on the same inputs, so using protocol features alone does not explain those negative scores. The constrained models beat the baseline on the full data, without the bongo-net study, and without Barrows and Dehm. With all three removed they lose (0.295 and 0.300 against 0.397) and beat the baseline in only 2 and 3 of 10 assignments. We had expected small leaves to explain this, since the reduced data leaves few bulk-water samples per leaf. Lowering the minimum leaf size from 30 to 10 changes nothing (0.297), so that explanation is wrong.
 
-The cause is that the constrained models see only protocol features, and without the fine-mesh bulk-water studies protocol carries little that transfers. On this subset protocol-only LightGBM scores 0.263 by study and $-0.085$ by organization, and 91.7\% of the samples are surface nets. Two Sea Education Association studies with the same 0.335~mm mesh hold 56\% of the samples. Grouping by organization keeps them on the same side of every split, and every model drops: the baseline to 0.162, the constrained protocol model to 0.050, and Within-Between Physics to 0.075. The baseline keeps its lead because location and time, though weak alone (0.003 by organization), help it separate studies that protocol cannot. The constraints help on the full data, where bulk water and nets differ by orders of magnitude. Their gain depends on the bulk-water studies being present. Weighted per study, the constrained models beat the baseline only on the full data (study MAE 1.021 and 1.020 against 1.041). On every other version of the data they tie or lose, for example 0.972 and 0.981 against 0.929 without the bongo-net study, and 1.000 and 1.007 against 0.998 without Barrows and Dehm. The external test (Section~\ref{sec:external}) shows the same failure on surveys the models have never seen.
+Without Barrows, Dehm, and the bongo-net study, protocol features carry much less signal on their own. On this subset protocol-only LightGBM scores 0.263 by study and $-0.085$ by organization, and 91.7\% of the samples are surface nets. Two Sea Education Association studies with the same 0.335~mm mesh hold 56\% of the samples. Grouping by organization keeps them on the same side of every split, and every model drops: the baseline to 0.162, the constrained protocol model to 0.050, and Within-Between Physics to 0.075. The baseline keeps its lead because location and time, though weak alone (0.003 by organization), help it separate studies that protocol cannot. The constraints help on the full data, where bulk water and nets differ by orders of magnitude. Their gain depends on the bulk-water studies being present. Weighted per study, the constrained models beat the baseline only on the full data (study MAE 1.021 and 1.020 against 1.041). On every other version of the data they tie or lose, for example 0.972 and 0.981 against 0.929 without the bongo-net study, and 1.000 and 1.007 against 0.998 without Barrows and Dehm. The external test (Section~\ref{sec:external}) shows the same failure on surveys the models have never seen.
 
 \begin{table}[!htbp]
 \centering
@@ -794,40 +957,109 @@ Without all three & \textbf{0.397} & 0.295 (2) & 0.300 (3) & 0.297 (3)\\
 \end{tabular}
 \end{table}
 
+\clearpage
+\section{Performance Within Sampler Families}
+
+Because bulk water, pumps, and surface nets differ by orders of magnitude, a pooled score across all detections mixes between-family and within-family accuracy. To separate the two, we compare two-part Physics against a family-mean baseline that assigns each held-out detection the mean log concentration of detected samples in the same family from the training studies.
+
+\begin{table}[!htbp]
+\centering
+\caption[Detected concentrations by sampler family]{Detected-only scores by sampler family, averaged over ten study-grouped fold assignments. Models are trained on all families together and scored on each family separately. MAE is on the $\log_{10}$ scale.}
+\label{tab:families}
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Family mean} & \multicolumn{2}{c}{Two-part Physics}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Sampler & Detections & \Rsq{} & MAE & \Rsq{} & MAE\\
+\midrule
+All families & 12,030 & 0.650 & 0.933 & 0.815 & 0.633\\
+Surface net & 9,688 & $-0.281$ & 0.980 & 0.353 & 0.641\\
+Bulk water & 1,537 & $-1.156$ & 0.834 & $-0.197$ & 0.586\\
+Pump & 805 & $-0.451$ & 0.558 & $-0.717$ & 0.618\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Predicting the training family mean alone reaches \Rsq{}~=~0.650 across all detections (Table~\ref{tab:families}), so most of the pooled score comes from separating sampler families. Within individual families, two-part Physics reaches a positive \Rsq{} only on surface nets (0.353). On pumps, the family mean gives a lower MAE than the model (0.558 against 0.618).
+
+On bulk water, two-part Physics lowers MAE from 0.834 to 0.586, yet its \Rsq{} stays negative ($-0.197$). That happens because \Rsq{} compares squared errors against the mean of the held-out bulk-water samples themselves, which is known only after measurement, whereas the family-mean column uses the training studies.
+
+\subsection*{Study Bootstrap on Detected Samples}
+
+In the 1,000-draw study bootstrap on detected samples, two-part Physics beats baseline LightGBM by 0.322 in \Rsq{} (95\% interval 0.199 to 0.575) and lowers MAE by 0.347 (0.103 to 0.727). Against the all-feature two-part model, the \Rsq{} gain is 0.107 (0.038 to 0.443). Adding the drift term to the constrained two-part model raises \Rsq{} by 0.017, with an interval that includes zero ($-0.002$ to 0.102).
+
+\clearpage
+\section{Robustness of Detected-Only Scores}
+
+Table~\ref{tab:detected-sensitivity} repeats the detected-only comparison with the archived units and with the disputed studies removed. In each case we assign whole studies to folds before selecting detected test samples. Baseline LightGBM trains on all training samples, while the concentration model of two-part Physics trains on detections alone.
+
+\begin{table}[!htbp]
+\centering
+\caption[Detected-only scores under changes to the dataset]{Detected-only results averaged over ten study-grouped fold assignments. Each removal starts from the corrected data. The last row excludes Barrows, Dehm, and the Arteaga bongo-net study. MAE is on the $\log_{10}$ scale.}
+\label{tab:detected-sensitivity}
+\small
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Baseline LightGBM} & \multicolumn{2}{c}{Two-part Physics}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Dataset & Detections & \Rsq{} & MAE & \Rsq{} & MAE\\
+\midrule
+Corrected & 12,030 & 0.493 & 0.980 & 0.815 & 0.633\\
+As archived & 12,030 & $-0.085$ & 0.961 & $-1.082$ & 1.150\\
+Without Arteaga & 11,997 & 0.547 & 0.923 & 0.811 & 0.655\\
+Without Barrows and Dehm & 10,819 & 0.281 & 0.810 & 0.565 & 0.672\\
+Without all three & 10,786 & 0.483 & 0.716 & 0.593 & 0.650\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first two rows of Table~\ref{tab:detected-sensitivity} contain the same samples. Changing the units alters the spread of the target, so \Rsq{} alone does not show how much prediction error changed. With archived units, the MAE of two-part Physics rises from 0.633 to 1.150, while baseline LightGBM shifts slightly down from 0.980 to 0.961.
+
+Removing all three studies leaves two-part Physics ahead of baseline LightGBM (0.593 against 0.483). That lead disappears when the all-feature model also trains on detections alone. On this subset, the all-feature two-part model scores \Rsq{}~=~0.604 and MAE~=~0.625, slightly ahead of two-part Physics (0.593 and 0.650). Separating zeros from positive concentrations still helps, but the protocol constraints and drift term add nothing further.
+
 \chapter{DISCUSSION}
+
+\section{What Transfers to New Surveys}
 
 The results support four recommendations for anyone modeling pooled microplastic data.
 
 \emph{Report study-grouped scores averaged over fold assignments, and test outside the archive.} On NCEI data a random-split \Rsq{} mostly measures cruise recognition. A study-mean lookup scores 0.664 on random folds. A single study-grouped assignment can move \Rsq{} by more than 0.15, and pooled scores are dominated by the largest study, so a per-study error should sit beside them. Even study-grouped scores reuse the same studies, and only the external test exposed how badly the protocol models fail on new net surveys. Comparing MAE across papers also needs a common target scale, since $\log_{10}$, $\ln(c+1)$, and raw counts over a single basin give errors that cannot be compared directly.
 
-\emph{Check units and provenance before modeling.} Left uncorrected, two studies with a $10^6$ unit error turn every study-grouped \Rsq{} inside NCEI negative. The error is visible only by comparing archive values with the source publications, and NCEI still carries it.
+\emph{Check units and provenance before modeling.} Without the two unit corrections, baseline LightGBM drops to \Rsq{}~=~$-0.088$ on unseen studies and two-part Physics drops to $-1.082$ on detections (MAE 1.150 against 0.633), though shallow protocol trees with squared loss still score 0.297 on all samples. The error is visible only by comparing archive values with the source publications, and NCEI still carries it.
 
-\emph{Treat gains inside one archive as hypotheses.} Protocol transfers inside NCEI because it separates fine-filter bulk water from nets, a difference of orders of magnitude. Among nets, mesh size mostly identifies which study used it, so a model that leans on mesh learns the level of the largest study and carries it to every survey with a similar net. Shallow monotonic trees and a within-study drift term raise scores inside NCEI, but the bootstrap cannot separate their \Rsq{} gains from zero, the gains vanish without the disputed studies, and the constrained models do worse than a constant on new net surveys. The two-part model's gain is conditional on detection and comes mostly from modeling zeros separately. On new pump surveys, models that see filter size beat sampler-family constants, which fits the finding inside NCEI, but even the best model is off by a factor of about 7.5 on a typical sample, and which model is best depends on the depth we assume. Place descriptors fitted to raw $y$ act as cruise proxies, and the within-study drift effect, though positive inside surface-net studies, adds 0.009 globally. We do not present it as a new physical model.
+\emph{Treat gains inside one archive as hypotheses.} Protocol transfers inside NCEI because it separates fine-filter bulk water from nets, a difference of orders of magnitude. Among nets, mesh size mostly identifies which study used it, so a model that leans on mesh learns the level of the largest study and carries it to every survey with a similar net. Shallow monotonic trees and a within-study drift term raise all-sample scores inside NCEI, but the bootstrap cannot separate their \Rsq{} gains from zero, the gains vanish without the disputed studies, and the constrained models do worse than a constant on new net surveys. On detected samples, two-part Physics gets most of its pooled score from modeling zeros separately and separating sampler families (Table~\ref{tab:families}), and its lead over the all-feature two-part model disappears once all three disputed studies are removed. On new pump surveys, models that see filter size beat sampler-family constants, which fits the finding inside NCEI, but even the best model is off by a factor of about 7.5 on a typical sample, and which model is best depends on the depth we assume. Place descriptors fitted to raw $y$ act as cruise proxies, and the within-study drift effect, though positive inside surface-net studies, adds 0.009 globally. We do not present it as a new physical model.
 
 \emph{Calibrate intervals across studies.} Ensemble spread covers under 20\% of unseen-study samples inside NCEI and outside it. Study-grouped CQR gives close to nominal coverage in both, and flags based on the sampling method catch most of the worst errors. Its intervals are wide, which is the honest answer to how little the archive constrains a new survey.
 
 \section{Limitations}
 
+The detected-only scores tell us how closely we can estimate concentration once a survey has recorded particles. They do not measure the error of a system that first decides whether particles are present. The classifier missed some detections and performed worse than always predicting a detection. We have not tested the full two-part model on surveys outside NCEI.
+
 Each survey usually uses one protocol in one region, so observational data cannot fully separate the selectivity of the sampler from unrecorded laboratory practice or from sampled volume, which drives zero counts. The export records no sampled volume, station identifier, or laboratory method, so the models cannot use them. The outside pump and bottle samples come from 11 studies, and the compilation records no sampling date or depth, so we assumed both. Two of its studies come from the group behind NCEI's Yakushev study. Eleven Japanese groups hold 62\% of the AOMI samples (56\% in the eight mainly 0.35~mm groups), and four of the kept AOMI groups come from organizations that also have studies in NCEI. We removed NCEI duplicates with a heuristic match on source, DOI, date, and location, and the protocol models are sensitive to the net depth we assume for these tows. The drift field uses annual-mean velocities, and wind-driven vertical mixing at the sampling date is untested. The bongo-net values stay unverified, and the Dehm correction rests on the abstract. The ten fold assignments reuse the same 72 studies, so their spread shows how much a score depends on the split, not how well a gain would hold on new studies. Finally, we designed each fix after inspecting out-of-fold error on the same 72 studies, and the external test suggests their gains partly reflect overfitting to these studies.
 
 \chapter{CONCLUSION AND FUTURE WORK}
 
-On 16,988 ocean-water samples from 72 NCEI studies, random cross-validation overstates the accuracy of predictions for a new study by about 0.31 in \Rsq{}. Left uncorrected, two studies with a $10^6$ unit error turn every study-grouped \Rsq{} negative. After the correction, sampling protocol carries most of what transfers inside NCEI, through the contrast between bulk water and nets, while location and time alone score below zero. On 2,429 samples from 26 surface-net survey groups outside NCEI, no trained model beats the mean of NCEI's surface-net studies, and the protocol-based models do worst. On 571 outside pump and bottle samples, models that see mesh size beat sampler-family constants and location and time alone, though which model is best depends on the assumed sampling depth. Study-grouped CQR keeps close to nominal coverage inside NCEI (90.9\%) and outside it (93.7\%), where ensemble spread covers 15.2\% and 19.5\%. Constrained protocol trees, a within-study drift term, and a two-part model for non-detects raise scores inside NCEI. The bootstrap separates neither the constraint nor the drift-term gain from zero, the two-part gain comes mostly from modeling zeros separately, and the constrained models fail on new net surveys. Predicting zeros, future surveys, and new net surveys from other organizations is still unsolved.
+\section{Conclusion}
 
+On detected samples from unseen NCEI studies, our two-part Physics model reached \Rsq{}~=~0.815 and MAE~=~0.633 on the $\log_{10}$ scale. Baseline LightGBM reached 0.493 and 0.980 on the same samples. Training the concentration model only on samples with a recorded detection made the biggest difference. That pooled score depends on the unit correction and comes largely from differences between sampler families. Inside individual families, \Rsq{} fell to 0.353 for surface nets and below zero for pumps and bulk water. The detection classifier reached 62.1\% accuracy, below the 70.8\% obtained by always predicting a detection.
+
+On all samples, baseline LightGBM fell from \Rsq{}~=~0.761 on random splits to 0.456 on unseen studies. After we corrected the units in two studies, the constrained protocol model reached 0.543 on unseen studies. Its advantage disappeared when we removed three disputed studies. On external surface-net surveys, the mean of the NCEI net studies beat all the models we tested. On pump and bottle surveys, mesh size helped, but the best model depended on the assumed depth. We still need to test the two-part model on independent surveys.
+
+\clearpage
 \section{Future Work}
 
 \begin{itemize}
-\item A larger outside test with dated pump and bottle surveys, so that the external scores no longer depend on an assumed sampling depth and year.
-\item Sampled volume as a feature. It likely drives zero counts, and the detection classifier of the two-part model does worse on unseen studies than predicting every sample as detected (Table~\ref{tab:classifier}).
-\item Detection AUC computed within each held-out fold for every censored model, and a detection classifier stopped near the 15 rounds where its held-out log-loss is lowest.
-\item A drift field built from currents at each sampling date, with wind-driven vertical mixing, instead of annual-mean velocities.
-\item Reporting the unit error to NCEI, and verifying the bongo-net study and the full text of the Dehm study.
+\item Test both parts of the model on independent surveys. More pump and bottle samples with recorded dates and depths would let us check how much our current assumptions affect the results.
+\item Include the volume of water sampled. A small bottle can miss particles that a larger sample from the same site would capture. We need to test whether volume helps the classifier predict these zero counts.
+\item Calculate detection AUC within each held-out fold for every model that handles non-detections. Use the inner validation folds to decide when to stop training the classifier. In our runs, validation log-loss was lowest around rounds 13 to 15.
+\item Estimate drift using currents from the sampling date and account for wind mixing particles below the surface. Compare these estimates with those based on annual averages.
+\item Report the unit errors to NCEI, check the bongo-net measurements against the original records, and verify the Dehm correction against the full paper.
 \end{itemize}
 
 \section*{Data and Code Availability}
 \addcontentsline{toc}{section}{Data and Code Availability}
 
-All code, the NCEI export, the AOMI, PANGAEA, and compilation downloads, the unit corrections, and the drifter field are available from the authors on request. The script \texttt{experiments.py} reproduces Tables~\ref{tab:baseline}, \ref{tab:sensitivity}, \ref{tab:intervals}, and~\ref{tab:flags}, and the environmental-covariate, calibration, and ranking results. The script \texttt{experiments\_v2.py} reproduces Tables~\ref{tab:ablation}, \ref{tab:v2}, \ref{tab:censored}, and~\ref{tab:robustness} and the bootstrap. The script \texttt{experiments\_v3.py} reproduces Tables~\ref{tab:random} and~\ref{tab:classifier} and Figure~\ref{fig:classifier}. The script \texttt{external.py} reproduces Table~\ref{tab:external} and the external interval coverage, and \texttt{paper/figures.py} draws the figures.
+All code, the NCEI export, the AOMI, PANGAEA, and compilation downloads, the unit corrections, and the drifter field are available from the authors on request. Table~\ref{tab:overview} combines results from Tables~\ref{tab:v2} and~\ref{tab:censored}. The script \texttt{experiments.py} reproduces Tables~\ref{tab:baseline}, \ref{tab:sensitivity}, \ref{tab:intervals}, and~\ref{tab:flags}, and the environmental-covariate, calibration, and ranking results. The script \texttt{experiments\_v2.py} reproduces Tables~\ref{tab:ablation}, \ref{tab:v2}, \ref{tab:censored}, \ref{tab:robustness}, \ref{tab:families}, and~\ref{tab:detected-sensitivity} and both bootstrap analyses. The script \texttt{experiments\_v3.py} reproduces Tables~\ref{tab:random} and~\ref{tab:classifier} and Figure~\ref{fig:classifier}. The script \texttt{external.py} reproduces Table~\ref{tab:external} and the external interval coverage, and \texttt{paper/figures.py} draws the figures.
 
 \cleardoublepage
 \phantomsection
