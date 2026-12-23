@@ -93,20 +93,20 @@ The Explore tab uses two other files. The model lab runs the fitted trees in \te
 
 Figure~\ref{fig:pelagic-globe} shows an Atlantic station sampled in June 2024. The survey used a surface net with a 330~$\mu$m mesh.
 
-\pelagicshot{globe}{Selecting an Atlantic sample}{The selected station and its sampling conditions. Pelagic hides the measured concentration until the reader asks to see it.}
+\pelagicshot{globe}{Selecting an Atlantic sample}{The station panel shows how the sample was collected. The measured concentration stays hidden until the reader selects \emph{Reveal measurement}.}
 
-\textbf{Following a decision tree.} In Figure~\ref{fig:pelagic-tree}, the mesh opening falls below the 334~$\mu$m threshold. The tree takes the yes branch and checks the sampler and depth.
+\textbf{The first split.} The first tree in Figure~\ref{fig:pelagic-tree} asks whether the mesh opening is below 334~$\mu$m. For this sample the answer is yes, so the next checks concern the sampler and depth.
 
-\pelagicshot[0.33]{tree}{Following the first Physics tree}{The blue path shows the decisions for this sample. The slider lets the reader inspect another tree.}
+\pelagicshot[0.33]{tree}{Following the first Physics tree}{The sample follows the blue path through this tree. Moving the slider selects a different tree.}
 
 \clearpage
-\textbf{Comparing the predictions.} The survey recorded 0.3241 pieces/m$^3$ (Figure~\ref{fig:pelagic-result}). The baseline predicted 0.623, constrained protocol 0.2308 and Within-Between Physics 0.3114. We use the full study splits to assess accuracy across surveys.
+\textbf{Predictions at this station.} The survey recorded 0.3241 pieces/m$^3$ (Figure~\ref{fig:pelagic-result}). Within-Between Physics came closest at 0.3114 pieces/m$^3$. Constrained protocol gave 0.2308 and the baseline gave 0.623. We assess accuracy across surveys using the full study-grouped splits.
 
-\pelagicshot[0.34]{result}{Comparing estimates with the measurement}{The three estimates after the reader reveals the measurement. The line below the globe tracks the Physics estimate as the trees contribute.}
+\pelagicshot[0.34]{result}{Comparing estimates with the measurement}{The results panel shows the measurement alongside the three estimates. The line below it traces the Physics estimate after each tree.}
 
-\textbf{Exploring ocean drift.} Pelagic starts with 30,000 particles (Figure~\ref{fig:pelagic-drift}). The reference run in Python used 80,000 to compute the drift field. Both move particles in five-day steps. In the paired experiment, the reader can halve the current speed on one globe while keeping the starting positions and random seed the same.
+\textbf{Exploring ocean drift.} The browser simulation tracks 30,000 particles (Figure~\ref{fig:pelagic-drift}). The reference run in Python used 80,000 to compute the drift field. Both move particles in five-day steps. To isolate the effect of current speed, the reader can halve it on one globe. Both runs use the same starting positions and random seed.
 
-\pelagicshot[0.29]{drift}{Ocean drift simulation}{Particles at the start of the simulation. The controls let the reader focus on a gyre or compare particle locations with the density field.}
+\pelagicshot[0.29]{drift}{Ocean drift simulation}{Initial particle positions. Selecting a gyre narrows the view. The density field shows where the particles accumulate.}
 
 \clearpage
 \textbf{Changing the sampling protocol.} The model lab (Figure~\ref{fig:pelagic-lab}) uses a two-part model fitted to all NCEI samples. At a fixed location, the reader can change the sampler, mesh opening or depth and see how each estimate changes. Only surface nets receive a drift adjustment.
@@ -115,13 +115,13 @@ Figure~\ref{fig:pelagic-globe} shows an Atlantic station sampled in June 2024. T
 
 Moving the net to another location without changing the protocol leaves the detection probability unchanged. The concentration estimate can still change with local drift.
 
-The \emph{Explain the estimate} option compares the selected protocol with a surface net of 0.335~mm mesh at zero depth. Pelagic averages the change in log concentration from each input over all six orders of changing sampler family, mesh size, and depth. These Shapley values explain one prediction relative to that reference. Pelagic shows drift separately.
+The \emph{Explain the estimate} option compares the selected protocol with a surface net of 0.335~mm mesh at zero depth. Pelagic averages the change in log concentration from each input over all six orders of changing sampler family, mesh size, and depth. Each Shapley value gives one input's contribution to the difference from the reference net for this sample. Drift appears separately.
 
 \clearpage
-\textbf{Checking a recorded sample.} The audit covers all 16,988 samples and uses the first study-grouped assignment. In Figure~\ref{fig:pelagic-audit}, the survey found particles, but the classifier assigned a detection probability of 39.6\%. The concentration estimate remains visible even though the probability falls below 50\%.
+\textbf{A missed detection.} The audit uses the first study-grouped assignment for all 16,988 samples. The survey in Figure~\ref{fig:pelagic-audit} recorded particles. The classifier gave detection a probability of only 39.6\%. Pelagic still displays the conditional concentration estimate below the 50\% threshold.
 
-\pelagicshot[0.51]{audit}{Inspecting a held-out sample}{The survey measured 0.07344 pieces/m$^3$. The two-part model estimated 0.01936 pieces/m$^3$ conditional on detection.}
+\pelagicshot[0.51]{audit}{Inspecting a held-out sample}{The survey measured 0.07344 pieces/m$^3$. Given a detection, the model predicted 0.01936 pieces/m$^3$.}
 
 \section{Deployment}
 
-Vite bundles Pelagic for a local web server. The models, observations, current grid, maps and fonts load from that server, so Pelagic can run offline. We check the two-part model in the browser against detection probabilities and log concentrations calculated in Python.
+We use Vite to build the files served locally. The models, observations, current grid, maps and fonts load from that server, so Pelagic can run offline. We check the two-part model in the browser against detection probabilities and log concentrations calculated in Python.
